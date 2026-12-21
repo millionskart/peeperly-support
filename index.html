@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>No customer left on read · Peeperly</title>
+<meta name="claude:search" content="A shared customer complaint tracker for a phone case brand support team, in a clean black and white style. Log each customer issue with where they reached out (Instagram, WhatsApp, call, email) and screenshots, assign it, post updates, and mark it resolved with a resolution note. Works like a helpdesk or ticketing board with status counters, cards and a detail panel with a timeline.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1d1d1f,#f5f5f7);
+--mute:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#d2d2d7,#38383a);--soft:light-dark(#f5f5f7,#2c2c2e);--track:light-dark(#e8e8ed,#2c2c2e);
+--pri:light-dark(#1d1d1f,#f5f5f7);--priInk:light-dark(#fff,#000);
+--open:var(--ink);--work:var(--ink);--wait:var(--ink);--done:var(--ink);--warn:light-dark(#d70015,#ff6961);
+--r:18px;--f:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;
+--sh:0 1px 2px rgb(0 0 0/.04);--sh2:0 2px 6px rgb(0 0 0/.04),0 18px 40px -14px rgb(0 0 0/.18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.47 var(--f);letter-spacing:-.011em;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--f);line-height:1.1;margin:0;font-weight:600;letter-spacing:-.022em}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 22px}
+@media(max-width:600px){.wrap{padding:0 16px}}
+svg{flex:none}
+
+/* header */
+header{background:var(--card);color:var(--ink);padding:44px 0 26px;border-bottom:1px solid var(--line)}
+.htop{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;justify-content:space-between}
+.logo{display:block;height:60px;width:auto;margin:0 0 22px;filter:contrast(1.3);mix-blend-mode:multiply}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{filter:invert(1) contrast(1.3);mix-blend-mode:screen}}
+:root[data-theme=dark] .logo{filter:invert(1) contrast(1.3);mix-blend-mode:screen}
+.brand{display:block;font-weight:600;font-size:14px;letter-spacing:.02em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
+.brand i{width:22px;height:22px;border-radius:50%;background:var(--ink);display:grid;place-items:center;font-style:normal;color:var(--card);font-weight:700;font-size:12px}
+header h1{font-size:clamp(36px,5.4vw,56px);letter-spacing:-.035em;font-weight:700}
+#greet{margin:10px 0 0;color:var(--mute);font-size:19px;letter-spacing:-.015em}
+#greet b{color:var(--ink);font-weight:600}
+.hdr-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hbtn{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:980px;padding:0 18px;min-height:44px;font-size:14px;font-weight:500}
+.hbtn:hover{background:var(--soft)}
+.hbtn b{font-weight:600}
+.cta{background:var(--pri);color:var(--priInk);border:0;border-radius:980px;min-height:50px;padding:0 24px 0 20px;font-weight:600;font-size:17px;display:inline-flex;align-items:center;gap:10px}
+.cta:hover{opacity:.86}
+.cta:disabled{opacity:.35;cursor:not-allowed}
+.cta kbd{font:600 12px var(--f);background:color-mix(in srgb,var(--priInk) 18%,transparent);border-radius:6px;padding:2px 7px}
+@media(max-width:640px){.cta{width:100%;justify-content:center}.cta kbd{display:none}.hdr-actions{width:100%}}
+
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-top:30px;padding-bottom:2px;scroll-snap-type:x proximity;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;scroll-snap-align:start;text-align:left;background:var(--soft);border:0;color:var(--ink);border-radius:16px;padding:12px 18px;min-width:116px}
+.tab b{display:block;font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-.03em}
+.tab span{font-size:13px;color:var(--mute);font-weight:500;white-space:nowrap}
+.tab:hover{background:var(--track)}
+.tab[aria-pressed=true]{background:var(--pri);color:var(--priInk)}
+.tab[aria-pressed=true] span{color:inherit;opacity:.75}
+.tab.alert:not([aria-pressed=true]) b{color:var(--warn)}
+
+/* toolbar */
+.toolbar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;padding-block:12px}
+.search{flex:1 1 280px;position:relative}
+.search svg{position:absolute;left:16px;top:50%;translate:0 -50%;color:var(--mute);pointer-events:none}
+.tools input,.tools select{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 16px;font-size:16px;width:100%}
+.tools input{padding-left:44px}
+.tools select{flex:1 1 150px;max-width:220px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236e6e73' stroke-width='1.8'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;padding-right:40px}
+.tools input:focus,.tools select:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--ink) 12%,transparent)}
+
+.notice{background:var(--card);border:1px solid var(--line);color:var(--mute);font-size:14px;padding:12px 18px;border-radius:14px;margin:20px 0 0;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.notice[hidden]{display:none}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:980px;border:1px solid var(--line);background:var(--card);font-weight:500;font-size:15px;text-decoration:none;color:inherit;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--pri);color:var(--priInk);border-color:transparent}
+.btn.pri:hover{opacity:.86;background:var(--pri)}
+.btn.big{min-height:50px;font-size:17px;padding:0 28px}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.ghost:hover{background:var(--soft)}
+.btn.danger{color:var(--warn);border-color:transparent;background:transparent}
+.btn.danger:hover{background:color-mix(in srgb,var(--warn) 8%,transparent)}
+.btn.dangerfill{background:var(--warn);color:#fff;border-color:transparent}
+.btn.mini{min-height:34px;padding:0 14px;font-size:13px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.wa,.ig{background:var(--pri);color:var(--priInk);border-color:transparent}
+.wa:hover,.ig:hover{background:var(--pri);opacity:.86}
+
+/* cards */
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:18px;padding:24px 0 72px}
+.tk{display:flex;flex-direction:column;width:100%;text-align:left;background:var(--card);border:0;border-radius:var(--r);padding:22px 22px 18px;box-shadow:var(--sh)}
+.tk:hover{box-shadow:var(--sh2);translate:0 -2px}
+.tk.urgent{box-shadow:inset 0 0 0 2px var(--ink),var(--sh)}
+.tk-top{display:flex;gap:12px;align-items:center}
+.avw{position:relative;flex:none}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;background:var(--track);color:var(--ink)}
+.av.sm{width:28px;height:28px;font-size:11px}
+.av.lg{width:56px;height:56px;font-size:19px}
+.badge{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--card);box-shadow:0 0 0 2px var(--card)}
+.tk-who{flex:1}
+.tk-name{display:block;font-weight:600;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.02em}
+.ref{font-size:13px;color:var(--mute);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tk-concern{margin:14px 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px}
+.tk-last{font-size:14px;color:var(--mute);margin:0 0 12px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.tk-last b{color:var(--ink);font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.m2{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);gap:8px;margin-block-start:14px}
+.m2 b{color:var(--ink);font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:980px;padding:3px 10px;font-size:12.5px;font-weight:600;background:var(--soft);color:var(--ink);white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-sizing:border-box}
+.pill.s-open{background:var(--pri);color:var(--priInk)}
+.pill.s-working::before{background:var(--mute)}
+.pill.s-waiting::before{background:transparent;border:1.5px solid currentColor}
+.pill.s-resolved{color:var(--mute)}
+.pill.s-resolved::before{content:"✓";width:auto;height:auto;background:none;font-size:11px;line-height:1}
+.flag{color:var(--warn);font-weight:600}
+.urg{background:var(--ink);color:var(--card);border-radius:980px;padding:3px 9px;font-size:11px;font-weight:700;letter-spacing:.04em}
+.chip{background:var(--soft);border-radius:980px;padding:3px 10px;color:var(--ink);font-weight:500;font-size:12.5px;display:inline-flex;align-items:center;gap:5px}
+
+.empty{grid-column:1/-1;text-align:center;padding:72px 16px;background:var(--card);border-radius:var(--r)}
+.empty .art{width:76px;height:76px;margin:0 auto 18px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--ink)}
+.empty h2{font-size:24px;margin-bottom:6px}
+.empty p{color:var(--mute);margin:0 auto 24px;max-width:42ch}
+.sk{height:190px;border-radius:var(--r);background:linear-gradient(90deg,var(--card),var(--soft),var(--card));background-size:200% 100%}
+
+/* dialogs */
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);border-radius:22px;width:min(680px,calc(100% - 24px));max-height:calc(100% - 24px);box-shadow:0 30px 80px -20px rgb(0 0 0/.35)}
+dialog::backdrop{background:rgb(0 0 0/.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.dlg-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);z-index:3}
+.dlg-h h2{font-size:22px}
+.x{width:36px;height:36px;border-radius:50%;border:0;background:var(--soft);color:var(--mute);font-size:20px;line-height:1;flex:none;display:grid;place-items:center}
+.x:hover{background:var(--track);color:var(--ink)}
+.dlg-b{padding:22px 24px}
+.dlg-f{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding:14px 24px;border-top:1px solid var(--line);position:sticky;bottom:0;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);z-index:3}
+#drawer{margin:0 0 0 auto;height:100%;max-height:100%;width:min(640px,100%);border-radius:22px 0 0 22px}
+#drawer .dlg-f{justify-content:space-between}
+@media(max-width:640px){dialog,#drawer{width:100%;max-width:100%;max-height:100%;height:100%;border-radius:0;margin:0}.dlg-f .btn{flex:1}.dlg-f .btn.pri{flex:2}.dlg-b{padding:18px 16px}.dlg-h,.dlg-f{padding-inline:16px}}
+
+/* form */
+.f{display:grid;gap:24px}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
+.l{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
+.req{color:var(--warn)}
+.opt{font-weight:400;color:var(--mute);font-size:13px}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}
+.in{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px;font-size:17px}
+.in:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 4px color-mix(in srgb,var(--ink) 12%,transparent)}
+textarea.in{min-height:120px;resize:vertical;line-height:1.47}
+.in[aria-invalid=true]{border-color:var(--warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 15%,transparent)}
+.err{color:var(--warn);font-size:14px;margin-top:6px;font-weight:500}
+.err:empty{display:none}
+.errsum{scroll-margin-top:90px;background:color-mix(in srgb,var(--warn) 8%,var(--card));border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);color:var(--warn);border-radius:14px;padding:12px 16px;font-size:15px;font-weight:500}
+.errsum:empty{display:none}
+.errsum ul{margin:6px 0 0;padding-left:20px;color:var(--ink);font-weight:400}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:44px;padding:0 16px;border-radius:980px;border:1px solid var(--line);background:var(--card);font-size:15px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.seg button:hover{background:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--pri);color:var(--priInk);border-color:var(--pri)}
+.chan{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.chan button{min-height:68px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:500;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px}
+.chan button svg{color:var(--ink)}
+.chan button:hover{background:var(--soft)}
+.chan button[aria-pressed=true]{background:var(--pri);color:var(--priInk);border-color:var(--pri)}
+.chan button[aria-pressed=true] svg{color:inherit}
+.hist{background:var(--soft);border-radius:14px;padding:14px 16px;font-size:14px}
+.hist>b{display:block;margin-bottom:8px;font-size:15px;font-weight:600}
+.hist.warn{background:var(--card);border:1.5px solid var(--ink)}
+.hlist{display:grid;gap:6px}
+.hlist button{text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hlist button:hover{border-color:var(--ink)}
+
+/* screenshots */
+.drop{display:flex;align-items:center;gap:14px;border:1.5px dashed var(--line);border-radius:14px;padding:14px 16px;background:var(--soft);cursor:pointer;width:100%;text-align:left}
+.drop:hover,.drop.over{border-color:var(--ink)}
+.drop .ic{width:44px;height:44px;border-radius:12px;background:var(--card);display:grid;place-items:center;color:var(--ink);flex:none}
+.drop b{display:block;font-size:15px;font-weight:600}
+.drop span{font-size:13px;color:var(--mute)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:10px}
+.thumbs:empty{display:none}
+.th{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--soft)}
+.th button.open{all:unset;cursor:pointer;display:block;width:100%;height:100%}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th .rm{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;background:rgb(0 0 0/.65);color:#fff;font-size:16px;line-height:1;display:grid;place-items:center}
+.th.busy::after{content:"Uploading…";position:absolute;inset:0;display:grid;place-items:center;background:rgb(255 255 255/.75);color:#1d1d1f;font-size:12px;font-weight:600}
+.add-th{aspect-ratio:1;border-radius:12px;border:1.5px dashed var(--line);background:transparent;color:var(--ink);font-weight:500;font-size:13px;display:grid;place-items:center;gap:2px;align-content:center}
+.add-th:hover{background:var(--soft)}
+#lb{width:min(1000px,calc(100% - 24px));background:#000;color:#f5f5f7}
+#lb .dlg-h,#lb .dlg-f{background:rgb(0 0 0/.8);border-color:#2c2c2e}
+#lb .x{background:#2c2c2e;color:#f5f5f7}
+#lbImg{display:block;max-width:100%;max-height:72vh;margin:0 auto;object-fit:contain}
+#lb .dlg-b{padding:12px;display:grid;place-items:center;min-height:200px}
+#lb .btn{background:#1c1c1e;border-color:#38383a;color:#f5f5f7}
+#lb .btn.danger{color:#ff6961;background:transparent;border-color:transparent}
+
+/* detail */
+.d-head{display:flex;gap:14px;align-items:center}
+.d-name{font-size:24px}
+.d-sub{color:var(--mute);font-size:14px;margin-top:3px}
+.sec{margin-top:28px}
+.sec>h3,.sh{font-size:13px;margin-bottom:10px;font-weight:600;color:var(--mute);letter-spacing:0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.contact{display:flex;flex-wrap:wrap;gap:8px}
+.statusbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--track);padding:3px;border-radius:12px}
+.statusbar button{min-height:48px;border-radius:9px;border:0;background:transparent;font-weight:500;font-size:13.5px;line-height:1.2;padding:4px;color:var(--ink)}
+.statusbar button:hover{background:color-mix(in srgb,var(--card) 50%,transparent)}
+.statusbar button[aria-pressed=true]{background:var(--card);font-weight:600;box-shadow:0 1px 3px rgb(0 0 0/.12),0 3px 8px rgb(0 0 0/.06)}
+.concern{font-size:17px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;padding-left:16px;border-left:3px solid var(--ink)}
+.resol{background:var(--soft);border-radius:14px;padding:14px 16px;white-space:pre-wrap}
+.resol small{display:block;color:var(--mute);margin-top:6px;font-size:13px}
+.dl{background:var(--soft);border-radius:14px;overflow:hidden}
+.dl>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;min-height:54px;border-top:1px solid var(--line);font-size:15px}
+.dl>div:first-child{border-top:0}
+.dl dt{color:var(--mute);font-size:14px;flex:none}
+.dl dd{margin:0;font-weight:500;text-align:right;display:flex;align-items:center;gap:8px;justify-content:flex-end;flex-wrap:wrap;flex:1}
+.dl select,.dl input{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;font-size:15px;font-weight:500;max-width:200px}
+.dl select:focus,.dl input:focus{outline:none;border-color:var(--ink)}
+.assign{display:flex;gap:6px;align-items:center;width:100%;justify-content:flex-end}
+.assign .in{flex:1}
+.dl .assign input{flex:1;max-width:200px;min-width:0}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.roles button{text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px;min-height:88px}
+.roles button b{display:block;font-size:16px;margin-bottom:2px;font-weight:600}
+.roles button span{font-size:13.5px;color:var(--mute)}
+.roles button:hover{border-color:var(--mute)}
+.roles button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.tdh{font-size:15px;margin:4px 0 10px}.tdh span{display:block;font-size:13px;color:var(--mute);font-weight:400;letter-spacing:0;margin-top:2px}
+.team-list+.tdh{margin-top:20px}
+.tadd{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}.tadd .in{flex:1 1 160px}.tadd select.in{flex:0 1 170px}
+.note-rt{display:flex;gap:8px;align-items:center;background:var(--soft);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--mute);margin-top:8px}
+.statusbar[aria-disabled=true] button{cursor:not-allowed}
+.statusbar[aria-disabled=true] button:not([aria-pressed=true]):hover{background:transparent}
+.ping{display:inline-flex;align-items:center;gap:6px;border-radius:980px;padding:4px 10px;font-size:12.5px;font-weight:600;background:var(--pri);color:var(--priInk)}
+.ping.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.tk.hl,.tk.hl2{box-shadow:inset 0 0 0 2px var(--ink),var(--sh)}
+.composer{background:var(--soft);border-radius:18px;padding:16px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.quick button{min-height:36px;border-radius:980px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:13.5px;font-weight:500}
+.quick button:hover{border-color:var(--ink)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:28px 1fr;gap:12px;padding-bottom:18px;position:relative}
+.tl li::after{content:"";position:absolute;left:13px;top:34px;bottom:4px;width:1px;background:var(--line)}
+.tl li:last-child::after{display:none}
+.tl .who{font-size:13px;color:var(--mute)}
+.tl .who b{color:var(--ink);font-weight:600}
+.tl .txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.tl .sys{font-size:14px;color:var(--mute)}
+.tl .k-resolved .av{background:var(--ink);color:var(--card)}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:light-dark(#1d1d1f,#f5f5f7);color:light-dark(#fff,#000);border-radius:980px;padding:8px 8px 8px 20px;display:flex;gap:12px;align-items:center;box-shadow:0 14px 34px rgb(0 0 0/.25);z-index:60;max-width:calc(100% - 24px);font-weight:500;font-size:15px;min-height:50px}
+#toast.bad{background:var(--warn);color:#fff}
+#toast[hidden]{display:none}
+#toast button{min-height:36px;border-radius:980px;border:0;background:light-dark(#fff,#000);color:light-dark(#000,#fff);font-weight:600;padding:0 16px}
+.team-list{display:grid;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.team-list li{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:980px;padding:5px}
+.team-list li>span:not(.av){flex:1;font-weight:500}
+#fHist:empty{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#offline{position:fixed;top:0;left:0;right:0;z-index:70;background:var(--warn);color:#fff;text-align:center;font-size:14px;font-weight:600;padding:8px 16px}
+@media(prefers-reduced-motion:no-preference){.sk{animation:sh 1.4s linear infinite}@keyframes sh{to{background-position:-200% 0}}
+ .tk,.tab,.btn,.chan button,.seg button{transition:box-shadow .25s ease,translate .25s ease,background-color .15s,border-color .15s,opacity .15s}
+ dialog[open]{animation:pop .25s cubic-bezier(.2,.8,.2,1)}#drawer[open]{animation:slide .32s cubic-bezier(.2,.8,.2,1)}
+ @keyframes pop{from{opacity:0;scale:.97}}@keyframes slide{from{translate:48px 0;opacity:.3}}}
+</style>
+</head>
+<body>
+<div id="offline" role="alert" hidden>You are offline. Nothing can be saved until your internet is back.</div>
+<header>
+  <div class="wrap">
+    <div class="htop">
+      <div>
+        <img class="logo" src="https://cdn.shopify.com/s/files/1/0565/7214/9957/files/03_39245787-6c00-474d-bfa5-6ab6b32d5de5.png?v=1643698931" alt="Peeperly" width="140" height="60" onerror="this.hidden=true">
+        <div class="brand">Peeperly Customer Support</div>
+        <h1>No customer left on read.</h1>
+        <p id="greet">Every complaint, who is on it, and what happened.</p>
+      </div>
+      <div class="hdr-actions">
+        <button class="hbtn" id="meBtn" type="button">You: <b id="meName">set your name</b></button>
+        <button class="hbtn" id="teamBtn" type="button">Team</button>
+        <button class="cta" id="newBtn" type="button"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v14M2 9h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>New complaint <kbd>N</kbd></button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Ticket views"></nav>
+  </div>
+</header>
+
+<div class="toolbar"><div class="wrap tools">
+  <div class="search"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 14l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  <label class="sr" for="q">Search</label>
+  <input id="q" type="search" placeholder="Search customer, Instagram ID, order ID, team member" autocomplete="off"></div>
+  <label class="sr" for="who">Assigned to</label><select id="who"></select>
+</div></div>
+
+<main class="wrap">
+  <div class="notice" id="notice" hidden><span id="noticeTxt"></span></div>
+  <div id="list" aria-live="polite"></div>
+</main>
+
+<!-- New complaint -->
+<dialog id="newDlg" aria-labelledby="newTitle">
+  <form id="newForm" novalidate>
+    <div class="dlg-h"><h2 id="newTitle">New complaint</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <div class="dlg-b f">
+      <div class="errsum" id="fErrSum" role="alert" tabindex="-1"></div>
+      <div><label class="l" for="fBy">Raised by <span class="req">*</span> <span class="opt">who is logging this issue</span></label>
+        <input class="in" id="fBy" maxlength="40" list="allNamesL" autocomplete="off" placeholder="Your name, e.g. Rahul"><div class="err" id="eBy"></div></div>
+      <div><span class="l">Where did the customer reach out? <span class="req">*</span></span><div class="chan" id="fChan" role="group" aria-label="Channel"></div><div class="err" id="eChan"></div></div>
+      <div class="row2">
+        <div><label class="l" for="fName">Customer name <span class="req">*</span></label>
+          <input class="in" id="fName" maxlength="60" autocomplete="off" placeholder="e.g. Priya Sharma"><div class="err" id="eName"></div></div>
+        <div><label class="l" for="fContact"><span id="fContactL">Their ID on that channel</span> <span class="opt">optional</span></label>
+          <input class="in" id="fContact" maxlength="80" autocomplete="off" placeholder=""><div class="err" id="eContact"></div></div>
+      </div>
+      <div id="fHist"></div>
+      <div class="row2">
+        <div><label class="l" for="fOrder">Order ID <span class="opt">optional</span></label><input class="in" id="fOrder" maxlength="30" autocomplete="off" placeholder="#1234"></div>
+      </div>
+      <div><span class="l">What is the issue? <span class="req">*</span></span><div class="seg" id="fType" role="group" aria-label="Issue type"></div><div class="err" id="eType"></div></div>
+      <div><label class="l" for="fConcern">Customer's concern <span class="req">*</span></label>
+        <textarea class="in" id="fConcern" maxlength="3000" placeholder="Paste the customer's message or write what they said"></textarea><div class="err" id="eConcern"></div></div>
+      <div><span class="l">Screenshots <span class="opt">optional</span></span>
+        <button type="button" class="drop" id="fDrop"><span class="ic"></span><span><b>Add screenshots</b><span>Tap to choose, drag them here, or paste with Ctrl+V</span></span></button>
+        <input type="file" id="fFiles" accept="image/*" multiple hidden>
+        <div class="thumbs" id="fThumbs"></div></div>
+      <div class="row2">
+        <div><span class="l">Priority</span><div class="seg" id="fPri" role="group" aria-label="Priority"></div></div>
+        <div><label class="l" for="fAssign">Assign to <span class="opt">optional</span></label><div class="assign"><input class="in" id="fAssign" maxlength="40" list="teamNames" autocomplete="off" placeholder="Type a name"><button type="button" class="btn mini" id="fAssignMe">Me</button></div></div>
+      </div>
+    </div>
+    <div class="dlg-f" style="align-items:center"><span class="hint" style="margin:0 auto 0 0"><span class="req">*</span> required</span><button class="btn ghost" type="button" data-close>Cancel</button><button class="btn pri big" type="submit" id="fSave">Save complaint</button></div>
+  </form>
+</dialog>
+
+<!-- Ticket detail -->
+<dialog id="drawer" aria-labelledby="dName">
+  <div class="dlg-h"><div class="d-head"><span class="avw" id="dAv"></span><div><h2 class="d-name" id="dName"></h2><div class="d-sub" id="dSub"></div></div></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="dlg-b">
+    <div class="contact" id="dContact"></div>
+    <div class="sec"><h3>Status</h3><div class="statusbar" id="dStatus" role="group" aria-label="Status"></div><div class="note-rt" id="dStatusNote" hidden>Only the support team changes the status. Add an update below if the customer messages again.</div></div>
+    <div class="sec" id="dResolveBox" hidden>
+      <label class="l" for="dResBy">Resolved by <span class="req">*</span></label>
+      <input class="in" id="dResBy" maxlength="40" list="teamNames" autocomplete="off" placeholder="Name of the person who solved it" style="margin-bottom:14px"><div class="err" id="eResBy" style="margin:-8px 0 12px"></div>
+      <label class="l" for="dResText">How was it resolved? <span class="req">*</span></label>
+      <textarea class="in" id="dResText" maxlength="1500" placeholder="e.g. Replacement shipped, AWB 1234567. Customer confirmed on Instagram."></textarea>
+      <div class="err" id="eRes"></div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn pri" type="button" id="dResSave">Mark resolved</button><button class="btn ghost" type="button" id="dResCancel">Cancel</button></div>
+      <div class="hint">Saving closes this ticket panel. You can always open it again from the list.</div>
+    </div>
+    <div id="dResolution"></div>
+    <div class="sec"><h3>Details</h3><dl class="dl" id="dFacts">
+      <div><dt>Raised by</dt><dd id="dBy"></dd></div>
+      <div><dt><label for="dAssign">Assigned to</label></dt><dd><div class="assign" id="dAssignWrap"><input id="dAssign" maxlength="40" list="teamNames" autocomplete="off" placeholder="Type a support name"><button type="button" class="btn mini" id="dAssignMe">Me</button></div><span id="dAssignRO"></span></dd></div>
+      <div><dt><label for="dFollow">Follow up on</label></dt><dd><input type="date" id="dFollow"></dd></div>
+      <div><dt>Priority</dt><dd id="dPriV"></dd></div>
+      <div><dt>Issue</dt><dd id="dType"></dd></div>
+      <div><dt>Brand</dt><dd id="dBrand"></dd></div>
+      <div><dt>Order ID</dt><dd id="dOrder"></dd></div>
+      <div><dt>Last update</dt><dd id="dUpd"></dd></div>
+    </dl></div>
+    <div class="sec"><h3>Customer's concern</h3><div class="concern" id="dConcern"></div></div>
+    <div class="sec"><div class="sh"><span>Screenshots</span><span id="dShotN"></span></div><div class="thumbs" id="dShots" style="margin-top:0"></div><input type="file" id="dFiles" accept="image/*" multiple hidden></div>
+    <div class="sec" id="dHist"></div>
+    <div class="sec composer">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px"><h3 style="font-size:15px;color:var(--ink)">Add an update</h3><span style="font-size:14px;color:var(--mute)">Posting as <b id="dAs" style="color:var(--ink)"></b> · <button type="button" id="dAsChange" style="all:unset;cursor:pointer;color:var(--pri);font-weight:700;text-decoration:underline">change</button></span></div>
+      <div class="quick" id="dQuick"></div>
+      <label class="sr" for="dNote">Update</label>
+      <textarea class="in" id="dNote" maxlength="1500" placeholder="What did you do? What did the customer say?"></textarea>
+      <div class="err" id="eNote"></div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" id="dNoteSave">Save update</button><button class="btn ghost" type="button" id="dAddShot">Attach screenshot</button></div>
+      <div class="hint">Saving closes this ticket panel. You can always open it again from the list.</div>
+    </div>
+    <div class="sec"><h3>History</h3><ul class="tl" id="dLog"></ul></div>
+  </div>
+  <div class="dlg-f"><button class="btn danger" type="button" id="dDelete">Delete</button><button class="btn" type="button" id="dCopy">Copy for group</button></div>
+</dialog>
+
+<!-- Screenshot viewer -->
+<dialog id="lb" aria-label="Screenshot">
+  <div class="dlg-h"><b id="lbCap" style="font-size:14px;font-weight:600"></b><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="dlg-b"><img id="lbImg" alt="Customer screenshot"></div>
+  <div class="dlg-f" style="justify-content:space-between"><button class="btn danger" type="button" id="lbDel">Remove</button><span style="display:flex;gap:8px"><button class="btn" type="button" id="lbPrev">Previous</button><button class="btn" type="button" id="lbNext">Next</button></span></div>
+</dialog>
+
+<!-- Name -->
+<dialog id="nameDlg" aria-labelledby="nameTitle">
+  <form id="nameForm" novalidate>
+    <div class="dlg-h"><h2 id="nameTitle">Who are you?</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <div class="dlg-b f">
+      <p style="margin:0;color:var(--mute)">Asked once on this device. Your name is shown next to everything you do, so both teams know who did what.</p>
+      <div><label class="l" for="nameIn">Your name <span class="req">*</span></label><input class="in" id="nameIn" maxlength="40" list="allNamesL" autocomplete="name" placeholder="e.g. Rahul"><div class="err" id="eNameIn"></div></div>
+      <div><span class="l">Your team <span class="req">*</span></span>
+        <div class="roles" id="roleSeg" role="group" aria-label="Your team">
+          <button type="button" data-v="raise" aria-pressed="false"><b>Raising team</b><span>I get customer messages and raise issues for support to solve</span></button>
+          <button type="button" data-v="support" aria-pressed="false"><b>Support team</b><span>I take the issues, work on them and resolve them</span></button>
+        </div><div class="err" id="eRole"></div></div>
+    </div>
+    <div class="dlg-f"><button class="btn pri big" type="submit">Continue</button></div>
+  </form>
+</dialog>
+
+<!-- Team -->
+<dialog id="teamDlg" aria-labelledby="teamTitle">
+  <div class="dlg-h"><h2 id="teamTitle">Teams</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="dlg-b">
+    <h3 class="tdh">Support team <span>solve and resolve issues · shown in "Assigned to"</span></h3>
+    <ul class="team-list" id="teamList"></ul>
+    <h3 class="tdh">Raising team <span>get customer messages and raise issues</span></h3>
+    <ul class="team-list" id="raiseList"></ul>
+    <form id="teamForm" class="tadd" novalidate><label class="sr" for="teamIn">Name</label><input class="in" id="teamIn" maxlength="40" placeholder="Add a name">
+      <label class="sr" for="teamRole">Team</label><select class="in" id="teamRole"><option value="support">Support team</option><option value="raise">Raising team</option></select>
+      <button class="btn pri" type="submit">Add</button></form>
+  </div>
+</dialog>
+
+<!-- Confirm -->
+<dialog id="confirmDlg" aria-labelledby="cTitle">
+  <div class="dlg-h"><h2 id="cTitle">Are you sure?</h2></div>
+  <div class="dlg-b" id="cBody"></div>
+  <div id="cTypeWrap" hidden style="padding:0 24px 18px"><label class="l" for="cType" id="cTypeL"></label><input class="in" id="cType" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+  <div class="dlg-f"><button class="btn ghost" type="button" id="cNo">No, go back</button><button class="btn pri" type="button" id="cYes">Yes</button></div>
+</dialog>
+
+<!-- Access code -->
+<dialog id="codeDlg" aria-labelledby="codeTitle">
+  <form id="codeForm" novalidate>
+    <div class="dlg-h"><h2 id="codeTitle">Team access code</h2></div>
+    <div class="dlg-b f">
+      <p style="margin:0;color:var(--mute)">This desk holds customer details, so it is locked to the team. Enter the code once on this device.</p>
+      <div><label class="l" for="codeIn">Access code <span class="req">*</span></label><input class="in" id="codeIn" type="password" autocomplete="current-password"><div class="err" id="eCode"></div></div>
+    </div>
+    <div class="dlg-f"><button class="btn pri big" type="submit">Unlock</button></div>
+  </form>
+</dialog>
+
+<datalist id="teamNames"></datalist><datalist id="allNamesL"></datalist>
+<div id="toast" role="status" hidden><span id="toastTxt"></span><button type="button" id="toastUndo" hidden>Undo</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const svg=(d,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC={
+  Instagram:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/>',
+  WhatsApp:'<path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/>',
+  Call:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  Email:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  'Website chat':'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  Marketplace:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  Other:'<circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/>',
+  img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+  chat:'<path d="M4 5h16v11H9l-5 4z"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+};
+const BRANDS=['Peeperly'];
+const TYPES=['Not delivered / late','Damaged','Wrong item','Return / exchange','Refund','Payment / COD','Product question','Other'];
+const CH={
+  Instagram:{label:'Instagram username',ph:'@username',kind:'ig'},
+  WhatsApp:{label:'WhatsApp number',ph:'98765 43210',kind:'phone'},
+  Call:{label:'Phone number',ph:'98765 43210',kind:'phone'},
+  Email:{label:'Email address',ph:'name@email.com',kind:'email'},
+  'Website chat':{label:'Name or email used in chat',ph:'',kind:'text'},
+  Marketplace:{label:'Platform and buyer ID',ph:'e.g. Amazon, Myntra',kind:'text'},
+  Other:{label:'Contact details',ph:'',kind:'text'}
+};
+const CHS=Object.keys(CH);
+const ST={open:'New',working:'Working on it',waiting:'Waiting for customer',resolved:'Resolved'};
+const QUICK=['Messaged customer, no reply yet','Spoke to customer','Asked for photos/video','Replacement shipped','Refund initiated','Escalated to courier','Asked warehouse to check'];
+const DAY=864e5;
+const QUICKR=['Customer messaged again','Customer is upset, please hurry','Customer shared more details','Told customer we are on it','Customer confirmed it is solved'];
+
+const S={role:'',raisers:[],seen:{},drafts:{},tickets:[],team:[],me:'',view:'todo',q:'',who:'all',brand:'all',openId:null,logs:[],shots:[],unsubLog:null,unsubShots:null,store:null,assets:null,loaded:false,canDelete:true};
+try{S.me=localStorage.getItem('pp-me')||'';S.role=localStorage.getItem('pp-role')||'';S.seen=JSON.parse(localStorage.getItem('pp-seen')||'{}')}catch(e){}
+const saveSeen=()=>{try{localStorage.setItem('pp-seen',JSON.stringify(S.seen))}catch(e){}};
+const isSup=()=>S.role!=='raise';
+try{const v=JSON.parse(localStorage.getItem('pp-filters')||'null');if(v)Object.assign(S,{view:v.view||'todo',who:v.who||'all',brand:v.brand||'all'});else if(S.role==='raise')S.who='raised'}catch(e){}
+const saveFilters=()=>{try{localStorage.setItem('pp-filters',JSON.stringify({view:S.view,who:S.who,brand:S.brand}))}catch(e){}};
+
+/* ---------- helpers ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fmt=ms=>{const d=new Date(ms);return d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})};
+const rel=ms=>{const m=Math.round((Date.now()-ms)/6e4);if(m<1)return'just now';if(m<60)return m+'m ago';const h=Math.round(m/60);if(h<24)return h+'h ago';return Math.round(h/24)+'d ago'};
+const digits=p=>{let d=String(p||'').replace(/\D/g,'');if(d.length>10&&d.startsWith('91'))d=d.slice(2);if(d.length===11&&d.startsWith('0'))d=d.slice(1);return d};
+const igName=v=>String(v||'').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/[/?].*$/,'').replace(/^@/,'').toLowerCase();
+function normContact(ch,v){const k=(CH[ch]||CH.Other).kind;v=String(v||'').trim();if(!v)return'';if(k==='phone')return digits(v);if(k==='ig')return igName(v);if(k==='email')return v.toLowerCase();return v}
+function ckey(ch,v){const k=(CH[ch]||CH.Other).kind,n=normContact(ch,v);if(!n)return'';return(k==='phone'?'p:':k==='ig'?'ig:':k==='email'?'e:':'t:')+n.toLowerCase()}
+function showContact(t){const k=(CH[t.channel]||CH.Other).kind;if(!t.contact)return'';if(k==='ig')return'@'+t.contact;if(k==='phone'&&t.contact.length===10)return t.contact.slice(0,5)+' '+t.contact.slice(5);return t.contact}
+const flag=t=>{if(t.status==='resolved')return'';const td=today();if(t.followUp&&t.followUp<td)return'Follow-up overdue';if(t.followUp===td)return'Follow up today';if(Date.now()-t.updatedAt>DAY)return'No update for '+rel(t.updatedAt).replace(' ago','');return''};
+const REFC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const newRef=()=>{const d=new Date();let r;do{r='PP-'+pad(d.getDate())+pad(d.getMonth()+1)+'-'+Array.from({length:4},()=>REFC[Math.floor(Math.random()*REFC.length)]).join('')}while(S.tickets.some(t=>t.id===r));return r};
+async function freeRef(){for(let i=0;i<6;i++){const r=newRef();if(!(await S.store.exists(r)))return r}throw new Error('Could not create a ticket number')}
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const ini=n=>{const w=String(n||'?').trim().split(/\s+/);return((w[0]||'?')[0]+(w.length>1?w[w.length-1][0]:'')).toUpperCase()};
+const av=(n,c='')=>`<span class="av ${c}" aria-hidden="true">${esc(ini(n))}</span>`;
+const avCh=(t,c='')=>`<span class="avw">${av(t.name,c)}<span class="badge c-${esc(String(t.channel||'Other').replace(/\s/g,''))}" title="${esc(t.channel)}">${svg(IC[t.channel]||IC.Other,12)}</span></span>`;
+const fix=t=>{const o={...t};if(!o.channel)o.channel=o.source&&CH[o.source]?o.source:'WhatsApp';if(o.contact==null)o.contact=o.phone||'';if(!o.ckey)o.ckey=ckey(o.channel,o.contact);o.shotCount=o.shotCount||0;return o};
+const safeSrc=s=>{const u=s.url||'',d=s.data||'';if(u.startsWith('/_blob/')||u.startsWith('/api/img?id=')||u.startsWith('https://'))return u;if(d.startsWith('data:image/'))return d;return''};
+
+let toastT;
+function toast(msg,undo,bad){$('toast').classList.toggle('bad',!!bad);$('toastTxt').textContent=msg;const u=$('toastUndo');u.hidden=!undo;u.onclick=()=>{$('toast').hidden=true;undo&&undo()};$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,undo?7000:3500)}
+function fail(e){console.error(e);const c=e&&e.code;if(navigator.onLine===false)return toast('You are offline, so this was not saved. Check your internet and try again.',null,true);if(c==='locked')return toast('The team access code has changed. Reload the page and enter the new code.',null,true);if(c==='no_db')return toast('The database is not connected yet, so this was not saved.',null,true);toast(c==='quota_exceeded'?'Storage is full. Remove old screenshots or resolved tickets.':c==='invalid_argument'?'You only have view access, so changes cannot be saved.':c==='unsupported_type'?(e.message||'That file type is not allowed.'):'Could not save. Check your connection and try again.',null,true)}
+function online(){if(navigator.onLine===false){toast('You are offline, so this cannot be saved yet. Check your internet and try again.',null,true);return false}return true}
+const setOffline=()=>{$('offline').hidden=navigator.onLine!==false};addEventListener('online',setOffline);addEventListener('offline',setOffline);setOffline();
+
+/* ---------- images ---------- */
+function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('Not an image'));i.src=u})}
+async function shrink(file,max,q){const i=await loadImg(file);const r=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*r));c.height=Math.max(1,Math.round(i.naturalHeight*r));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);return new Promise(res=>c.toBlob(res,'image/jpeg',q))}
+const toData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
+async function makeShot(file){
+  const base={id:nid(),t:Date.now(),by:S.me};
+  if(S.assets){const b=await shrink(file,S.assets.max||2200,S.assets.q||.86);const r=await S.assets.upload(b);return{...base,url:(S.assets.prefix||'/_blob/')+r.id,asset:r.id}}
+  const limit=S.store.mode==='local'?300000:230000;
+  for(const[m,q]of[[1500,.72],[1100,.62],[800,.55],[600,.5]]){const d=await toData(await shrink(file,m,q));if(d.length<limit)return{...base,data:d}}
+  throw new Error('Image too large');
+}
+const imgFiles=list=>[...(list||[])].filter(f=>f&&f.type&&f.type.startsWith('image/'));
+
+/* ---------- storage: shared db when published, this browser in preview ---------- */
+function localStore(){
+  const L={t:[],team:[]},subs={t:[],team:[],log:{},shot:{}};
+  const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+  const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+  L.t=rd('pp-tickets',[]);{const tm=rd('pp-team',{});L.team=Array.isArray(tm)?{names:tm,raisers:[]}:{names:tm.names||[],raisers:tm.raisers||[]}}
+  const fire=()=>{wr('pp-tickets',L.t);subs.t.forEach(f=>f(L.t.slice()))};
+  const list=(p,id)=>rd('pp-'+p+'-'+id,[]);
+  const fireL=(p,id)=>(subs[p][id]||[]).forEach(f=>f(list(p,id)));
+  const sub=(p,id,cb)=>{(subs[p][id]=subs[p][id]||[]).push(cb);setTimeout(()=>cb(list(p,id)));return()=>{subs[p][id]=(subs[p][id]||[]).filter(f=>f!==cb)}};
+  return{
+    mode:'local',
+    subTickets(cb){subs.t.push(cb);setTimeout(()=>cb(L.t.slice()));return()=>{}},
+    subTeam(cb){subs.team.push(cb);setTimeout(()=>cb({...L.team}));return()=>{}},
+    async exists(id){return L.t.some(x=>x.id===id)},
+    async set(id,t){L.t=L.t.filter(x=>x.id!==id).concat({...t,id});fire()},
+    async patch(id,f){L.t=L.t.map(x=>x.id===id?{...x,...f}:x);fire()},
+    async del(id){L.t=L.t.filter(x=>x.id!==id);try{localStorage.removeItem('pp-log-'+id);localStorage.removeItem('pp-shot-'+id)}catch(e){}fire()},
+    subLog:(id,cb)=>sub('log',id,cb),
+    async addLog(id,n){wr('pp-log-'+id,list('log',id).concat(n));fireL('log',id)},
+    async delLog(id,lid){wr('pp-log-'+id,list('log',id).filter(n=>n.id!==lid));fireL('log',id)},
+    subShots:(id,cb)=>sub('shot',id,cb),
+    async addShot(id,s){if(!wr('pp-shot-'+id,list('shot',id).concat(s)))throw{code:'quota_exceeded'};fireL('shot',id)},
+    async delShot(id,sid){wr('pp-shot-'+id,list('shot',id).filter(n=>n.id!==sid));fireL('shot',id)},
+    async setTeam(doc){L.team=doc;wr('pp-team',doc);subs.team.forEach(f=>f({...doc}))}
+  }
+}
+function dbStore(db){
+  const strip=t=>{const o={...t};delete o.id;return o};
+  const subC=(p,cb)=>db.collection(p).orderBy('t').onSnapshot(s=>cb(s.docs.map(d=>({...d.data(),id:d.id}))),()=>{});
+  return{
+    mode:'db',
+    subTickets(cb,err){return db.collection('tickets').onSnapshot(s=>cb(s.docs.map(d=>({...d.data(),id:d.id})),s.metadata),err)},
+    subTeam(cb){return db.doc('config/team').onSnapshot(s=>{const d=s.exists?s.data():{};cb({names:(d.names||[]).slice(),raisers:(d.raisers||[]).slice()})},()=>{})},
+    exists:async id=>(await db.doc('tickets/'+id).get()).exists,
+    set:(id,t)=>db.doc('tickets/'+id).set(strip(t)),
+    patch:(id,f)=>db.doc('tickets/'+id).update(f),
+    del:id=>db.doc('tickets/'+id).delete(),
+    subLog:(id,cb)=>subC('tickets/'+id+'/log',cb),
+    addLog:(id,n)=>db.doc('tickets/'+id+'/log/'+n.id).set(strip(n)),
+    delLog:(id,lid)=>db.doc('tickets/'+id+'/log/'+lid).delete(),
+    subShots:(id,cb)=>subC('tickets/'+id+'/shots',cb),
+    addShot:(id,s)=>db.doc('tickets/'+id+'/shots/'+s.id).set(strip(s)),
+    delShot:(id,sid)=>db.doc('tickets/'+id+'/shots/'+sid).delete(),
+    setTeam:doc=>db.doc('config/team').set({names:doc.names,raisers:doc.raisers})
+  }
+}
+
+/* ---------- hosted backend (Vercel functions + Neon Postgres) ---------- */
+let CODE='';try{CODE=localStorage.getItem('pp-code')||''}catch(e){}
+async function api(op,q={},body,path='/api/db'){
+  const p=new URLSearchParams({op,...q});
+  const r=await fetch(path+'?'+p,{method:body?'POST':'GET',cache:'no-store',headers:{'Content-Type':'application/json','X-Access-Code':CODE},body:body?JSON.stringify(body):undefined});
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok){const e=new Error((j&&j.error)||'Request failed ('+r.status+')');e.code=(j&&j.code)||(r.status===401?'locked':r.status===404?'no_api':'');e.status=r.status;throw e}
+  return j;
+}
+function apiStore(){
+  const tSubs=[],teamSubs=[],lists=new Map();let lastT='',lastTeam='';
+  const vis=()=>document.visibilityState==='visible';
+  async function pullT(){const rows=await api('tickets');const s=JSON.stringify(rows);if(s!==lastT){lastT=s;tSubs.forEach(([cb])=>cb(rows,{fromCache:false}))}}
+  async function pullTeam(){const d=await api('team');const s=JSON.stringify(d);if(s!==lastTeam){lastTeam=s;teamSubs.forEach(cb=>cb({names:d.names.slice(),raisers:d.raisers.slice()}))}}
+  const refresh=()=>{pullT().catch(()=>{})};
+  setInterval(()=>{if(vis())pullT().catch(()=>{})},4000);
+  setInterval(()=>{if(vis())pullTeam().catch(()=>{})},20000);
+  document.addEventListener('visibilitychange',()=>{if(vis()){refresh();pullTeam().catch(()=>{});lists.forEach(f=>f().catch(()=>{}))}});
+  function subList(op,id,cb){
+    let last='',dead=false;const k=op+'|'+id;
+    const pull=async()=>{const rows=await api(op,{id});if(dead)return;const s=JSON.stringify(rows);if(s!==last){last=s;cb(rows)}};
+    lists.set(k,pull);pull().catch(()=>{});
+    const iv=setInterval(()=>{if(vis())pull().catch(()=>{})},5000);
+    return()=>{dead=true;clearInterval(iv);if(lists.get(k)===pull)lists.delete(k)};
+  }
+  const bump=(op,id)=>{const f=lists.get(op+'|'+id);if(f)f().catch(()=>{})};
+  const post=async(op,body,after)=>{const r=await api(op,{},body);after&&after();return r};
+  return{
+    mode:'db',
+    subTickets(cb,err){tSubs.push([cb,err]);pullT().catch(e=>err&&err(e));return()=>{}},
+    subTeam(cb){teamSubs.push(cb);pullTeam().catch(()=>{});return()=>{}},
+    exists:async id=>(await api('exists',{id})).exists,
+    set:(id,t)=>post('set',{id,t},refresh),
+    patch:(id,f)=>post('patch',{id,f},refresh),
+    del:id=>post('del',{id},refresh),
+    subLog:(id,cb)=>subList('log',id,cb),
+    addLog:(id,n)=>post('addLog',{id,n},()=>bump('log',id)),
+    delLog:(id,lid)=>post('delLog',{id,lid},()=>bump('log',id)),
+    subShots:(id,cb)=>subList('shots',id,cb),
+    addShot:(id,s)=>post('addShot',{id,n:s},()=>bump('shots',id)),
+    delShot:(id,sid)=>post('delShot',{id,sid},()=>bump('shots',id)),
+    setTeam:doc=>post('setTeam',{names:doc.names,raisers:doc.raisers},()=>{lastTeam='';pullTeam().catch(()=>{})})
+  }
+}
+const apiAssets={max:1600,q:.82,prefix:'/api/img?id=',
+  upload:async b=>api('up',{},{data:await toData(b)},'/api/img'),
+  delete:id=>api('del',{},{id},'/api/img')};
+function askCode(wrong){return new Promise(res=>{const d=$('codeDlg');$('eCode').textContent=wrong?'That code is not right. Try again.':'';$('codeIn').value='';
+  $('codeForm').onsubmit=e=>{e.preventDefault();const v=$('codeIn').value.trim();if(!v){$('eCode').textContent='Enter the code';return}d.close();res(v)};
+  d.addEventListener('cancel',e=>e.preventDefault(),{once:true});d.showModal();$('codeIn').focus()})}
+
+/* ---------- who am I ---------- */
+const ROLE={raise:'Raising team',support:'Support team'};
+function renderMe(){$('meName').textContent=S.me?S.me+(S.role?' · '+(S.role==='raise'?'Raising':'Support'):''):'set your name';$('dAs').textContent=S.me||'(no name yet)';document.documentElement.dataset.role=S.role||'support'}
+let afterName=null,pickRole='';
+function needName(then){if(S.me&&S.role)return then();afterName=then;openName()}
+function openName(){$('nameIn').value=S.me;pickRole=S.role;[...$('roleSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===pickRole));$('eNameIn').textContent='';$('eRole').textContent='';$('nameDlg').showModal();(S.me?$('roleSeg').querySelector('button'):$('nameIn')).focus()}
+$('roleSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;pickRole=b.dataset.v;[...$('roleSeg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));$('eRole').textContent=''};
+$('meBtn').onclick=openName;$('dAsChange').onclick=openName;
+$('nameIn').oninput=()=>{$('eNameIn').textContent=''};
+$('nameForm').onsubmit=e=>{e.preventDefault();const v=canon($('nameIn').value);
+  $('eNameIn').textContent=v?'':'Please type your name';$('eRole').textContent=pickRole?'':'Tap the team you work in';if(!v||!pickRole)return;
+  const roleChanged=pickRole!==S.role;S.me=v;S.role=pickRole;try{localStorage.setItem('pp-me',v);localStorage.setItem('pp-role',pickRole)}catch(x){}
+  ensureTeam(v,pickRole);
+  if(roleChanged){S.who=pickRole==='raise'?'raised':'all';S.view='todo';saveFilters()}
+  renderMe();$('nameDlg').close();renderFilters();renderAll();if(S.openId)openTicket(S.openId);if(afterName){const f=afterName;afterName=null;f()}};
+
+/* ---------- filters & tabs ---------- */
+const VIEWS=[['todo','To do'],['attention','Needs attention'],['open','New'],['working','Working on it'],['waiting','Waiting for customer'],['resolved','Resolved'],['all','All']];
+function inView(t,v){if(v==='all')return true;if(v==='todo')return t.status!=='resolved'||pingResolved(t);if(v==='attention')return !!flag(t);return t.status===v}
+function passes(t){
+  if(S.who==='mine'&&t.assignee!==S.me)return false;
+  if(S.who==='raised'&&t.createdBy!==S.me)return false;
+  if(S.who==='none'&&t.assignee)return false;
+  if(!['all','mine','raised','none'].includes(S.who)&&t.assignee!==S.who)return false;
+  const q=S.q.trim().toLowerCase().replace(/^@/,'');if(!q)return true;
+  const qd=q.replace(/\D/g,'');
+  return [t.name,t.order,t.id,t.concern,t.lastNote,t.contact,t.channel,t.createdBy,t.resolvedBy,t.assignee].some(x=>String(x||'').toLowerCase().includes(q))||(qd.length>=4&&String(t.contact||'').includes(qd));
+}
+function renderTabs(){
+  const base=S.tickets.filter(passes);
+  $('tabs').innerHTML=VIEWS.map(([k,l])=>{const n=base.filter(t=>inView(t,k)).length;return`<button type="button" class="tab${k==='attention'&&n?' alert':''}" data-v="${k}" aria-pressed="${S.view===k}"><b>${S.loaded?n:'–'}</b><span>${l}</span></button>`}).join('');
+}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.view=b.dataset.v;saveFilters();renderAll()};
+function allNames(){const m=new Map();for(const n of[...S.team,...S.raisers,...S.tickets.flatMap(t=>[t.assignee,t.createdBy,t.resolvedBy])]){const v=String(n||'').trim();if(v&&!m.has(v.toLowerCase()))m.set(v.toLowerCase(),v)}return[...m.values()].sort((a,b)=>a.localeCompare(b))}
+function canon(n){n=String(n||'').trim().replace(/\s+/g,' ');if(!n)return'';const f=allNames().find(x=>x.toLowerCase()===n.toLowerCase());return f||n.replace(/\b\p{L}/gu,c=>c.toUpperCase())}
+const inList=(l,n)=>l.some(x=>x.toLowerCase()===String(n).toLowerCase());
+async function ensureTeam(n,which='support'){if(!n||!S.store||inList(S.team,n)||inList(S.raisers,n))return;const d={names:S.team.slice(),raisers:S.raisers.slice()};(which==='raise'?d.raisers:d.names).push(n);try{await S.store.setTeam(d)}catch(e){}}
+const supNames=()=>{const m=new Map();for(const n of[...S.team,...S.tickets.flatMap(t=>[t.assignee,t.resolvedBy])]){const v=String(n||'').trim();if(v&&!inList(S.raisers,v)&&!m.has(v.toLowerCase()))m.set(v.toLowerCase(),v)}return[...m.values()].sort((a,b)=>a.localeCompare(b))};
+function renderFilters(){
+  const names=[...new Set([...S.team,...S.tickets.map(t=>t.assignee).filter(Boolean)])].sort();
+  $('allNamesL').innerHTML=allNames().map(n=>`<option value="${esc(n)}"></option>`).join('');
+  $('teamNames').innerHTML=supNames().map(n=>`<option value="${esc(n)}"></option>`).join('');
+  if(!['all','mine','raised','none',...names].includes(S.who))S.who='all';
+  $('who').innerHTML=[['all','Everyone'],['raised','Raised by me'],['mine','Assigned to me'],['none','Not assigned yet'],...names.map(n=>[n,n])].map(([v,l])=>`<option value="${esc(v)}"${v===S.who?' selected':''}>${esc(l)}</option>`).join('');
+}
+$('who').onchange=e=>{S.who=e.target.value;if((S.who==='mine'||S.who==='raised')&&!S.me)needName(()=>renderAll());saveFilters();renderAll()};
+$('q').oninput=e=>{S.q=e.target.value;renderAll()};
+
+/* ---------- list ---------- */
+function sorted(list){
+  const pin=t=>pingResolved(t)||pingNote(t)?1:0;
+  if(S.view==='resolved')return list.sort((a,b)=>pin(b)-pin(a)||(b.resolvedAt||b.updatedAt)-(a.resolvedAt||a.updatedAt));
+  return list.sort((a,b)=>pin(b)-pin(a)||(a.status==='resolved')-(b.status==='resolved')||(b.priority==='urgent')-(a.priority==='urgent')||(!!flag(b))-(!!flag(a))||a.updatedAt-b.updatedAt);
+}
+const pingResolved=t=>t.status==='resolved'&&S.me&&t.createdBy===S.me&&S.seen[S.me+'|'+t.id]!==t.resolvedAt;
+const pingNote=t=>t.status!=='resolved'&&isSup()&&t.lastRole==='raise'&&t.lastBy!==S.me&&S.seen[S.me+'|'+t.id]!==t.updatedAt;
+function card(t){
+  const fl=flag(t),urgent=t.priority==='urgent'&&t.status!=='resolved',c=showContact(t);
+  const pr=pingResolved(t),pn=pingNote(t);
+  return`<button type="button" class="tk${urgent?' urgent':''}${pr?' hl':pn?' hl2':''}" data-id="${esc(t.id)}">
+  ${pr?'<div style="margin-bottom:12px"><span class="ping">Resolved · tell the customer</span></div>':pn?'<div style="margin-bottom:12px"><span class="ping alt">New update from '+esc(t.lastBy||'raising team')+'</span></div>':''}
+  <div class="tk-top">${avCh(t)}<div class="tk-who"><span class="tk-name">${esc(t.name)}</span><span class="ref">${esc(t.channel)}${c?' · '+esc(c):''}</span></div>${urgent?'<span class="urg">URGENT</span>':''}</div>
+  <div class="tk-concern">${esc(t.concern)}</div>
+  ${t.lastNote?`<div class="tk-last"><b>Latest:</b> ${esc(t.lastNote)}</div>`:''}
+  <div class="meta"><span class="pill s-${esc(t.status)}">${esc(ST[t.status]||t.status)}</span><span class="chip">${esc(t.type)}</span>${t.shotCount?`<span class="chip">${svg(IC.img,13)}${t.shotCount}</span>`:''}</div>
+  <div class="meta m2">${(t.status==='resolved'?['Raised by <b>'+esc(t.createdBy||'—')+'</b>','<span style="color:var(--done);font-weight:700">Resolved by '+esc(t.resolvedBy||t.assignee||'—')+'</span>',esc(rel(t.resolvedAt||t.updatedAt))]
+    :['Raised by <b>'+esc(t.createdBy||'—')+'</b>',t.assignee?'With <b>'+esc(t.assignee)+'</b>':'<span class="flag">Not assigned</span>',fl?`<span class="flag">${esc(fl)}</span>`:'Updated '+esc(rel(t.updatedAt))]).map(x=>`<span>${x}</span>`).join('<span aria-hidden="true">·</span>')}</div></button>`;
+}
+function renderList(){
+  if(!S.loaded){$('list').innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div><p id="loadMsg" style="grid-column:1/-1;text-align:center;color:var(--mute);font-size:14px">Loading complaints…</p>';return}
+  const list=sorted(S.tickets.filter(t=>passes(t)&&inView(t,S.view)));
+  if(list.length){$('list').innerHTML=list.map(card).join('');return}
+  const none=!S.tickets.length,filtered=S.q||S.who!=='all';
+  $('list').innerHTML=`<div class="empty"><div class="art">${svg(none?IC.chat:IC.ok,30)}</div><h2>${none?'No complaints logged yet':S.view==='attention'?'Nothing needs attention':'Nothing here'}</h2>
+  <p>${none?'When a customer message comes in on Instagram, WhatsApp or a call, log it here so the team can follow it to the end.':filtered?'Try clearing the search or filters.':'All caught up.'}</p>
+  ${none?'<button class="btn pri big" type="button" data-new>Log first complaint</button>':filtered?'<button class="btn" type="button" data-clear>Clear filters</button>':''}</div>`;
+}
+$('list').onclick=e=>{const c=e.target.closest('.tk');if(c)return openTicket(c.dataset.id);if(e.target.closest('[data-new]'))openNew();
+  if(e.target.closest('[data-clear]')){S.q='';$('q').value='';S.who='all';S.brand='all';saveFilters();renderFilters();renderAll()}};
+function renderGreet(){
+  if(!S.loaded)return;
+  const open=S.tickets.filter(t=>t.status!=='resolved');
+  const h=new Date().getHours(),hi=esc((h<12?'Good morning':h<17?'Good afternoon':'Good evening')+(S.me?', '+S.me:''));
+  const parts=[];
+  if(S.role==='raise'){
+    const mine=open.filter(t=>t.createdBy===S.me).length,done=S.tickets.filter(pingResolved).length;
+    parts.push(`you have <b>${mine}</b> open issue${mine===1?'':'s'} with support`);
+    if(done)parts.push(`<b>${done}</b> just resolved, tell the customer${done>1?'s':''}`);
+  }else{
+    const att=open.filter(t=>flag(t)).length,mine=S.me?open.filter(t=>t.assignee===S.me).length:0,un=open.filter(t=>!t.assignee).length,nw=S.tickets.filter(pingNote).length;
+    parts.push(`<b>${open.length}</b> open`);
+    if(un)parts.push(`<b>${un}</b> not assigned`);if(att)parts.push(`<b>${att}</b> need${att>1?'':'s'} attention`);if(mine)parts.push(`<b>${mine}</b> with you`);if(nw)parts.push(`<b>${nw}</b> new update${nw>1?'s':''} from raising team`);
+  }
+  $('greet').innerHTML=hi+' · '+parts.join(', ');
+}
+function renderAll(){renderTabs();renderList();renderGreet();if(S.openId)fillDetail()}
+
+/* ---------- new complaint ---------- */
+const NF={type:'',channel:'',pri:'normal',files:[]};
+function segBtns(el,opts,val){el.innerHTML=opts.map(([v,l])=>`<button type="button" data-v="${esc(v)}" aria-pressed="${v===val}">${esc(l)}</button>`).join('')}
+function renderChan(){$('fChan').innerHTML=CHS.map(c=>`<button type="button" data-v="${esc(c)}" aria-pressed="${c===NF.channel}">${svg(IC[c],22)}${esc(c==='Website chat'?'Website':c)}</button>`).join('')}
+function setChan(c){NF.channel=c;renderChan();const d=CH[c]||CH.Other;$('fContactL').textContent=d.label;$('fContact').placeholder=d.ph;$('fContact').inputMode=d.kind==='phone'?'tel':d.kind==='email'?'email':'text';$('eChan').textContent='';showHist()}
+function renderPending(){$('fThumbs').innerHTML=NF.files.map((f,i)=>`<div class="th"><img src="${f.url}" alt="Screenshot ${i+1}"><button type="button" class="rm" data-rm="${i}" aria-label="Remove screenshot ${i+1}">×</button></div>`).join('')}
+function addPending(files){const ok=imgFiles(files);if(!ok.length){toast('Only images can be added');return}for(const f of ok.slice(0,10-NF.files.length))NF.files.push({file:f,url:URL.createObjectURL(f)});renderPending();if(ok.length+NF.files.length>10)toast('Up to 10 screenshots at a time')}
+function clearPending(){NF.files.forEach(f=>URL.revokeObjectURL(f.url));NF.files=[];renderPending()}
+function openNew(){
+  $('newForm').reset();clearPending();Object.assign(NF,{type:'',pri:'normal'});
+  segBtns($('fType'),TYPES.map(t=>[t,t]),'');segBtns($('fPri'),[['normal','Normal'],['urgent','Urgent']],'normal');
+  $('fAssign').value='';
+  let lc='';try{lc=localStorage.getItem('pp-lastChan')||''}catch(e){}
+  $('fBy').value=S.me||'';['By','Chan','Contact','Name','Type','Concern'].forEach(k=>{$('e'+k).textContent=''});document.querySelectorAll('#newForm [aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));
+  $('fHist').innerHTML='';$('fErrSum').innerHTML='';setChan(CH[lc]?lc:'');
+  $('fSave').disabled=false;$('fSave').textContent='Save complaint';
+  $('newDlg').showModal();(S.me?$('fChan').querySelector('button'):$('fBy')).focus();
+}
+$('newBtn').onclick=()=>openNew();
+$('newDlg').addEventListener('close',clearPending);
+$('fChan').onclick=e=>{const b=e.target.closest('[data-v]');if(b){setChan(b.dataset.v);$('fName').focus()}};
+for(const[id,key]of[['fType','type'],['fPri','pri']])$(id).onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;NF[key]=b.dataset.v;[...$(id).children].forEach(x=>x.setAttribute('aria-pressed',x===b));if(key==='type')$('eType').textContent=''};
+$('newForm').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;e.preventDefault();const f=[...$('newForm').querySelectorAll('input:not([type=file]):not([hidden]),textarea')].filter(x=>x.offsetParent);const i=f.indexOf(e.target);if(f[i+1])f[i+1].focus()});
+$('fDrop').onclick=()=>$('fFiles').click();
+$('fAssignMe').onclick=()=>{const v=S.me||canon($('fBy').value);if(!v){$('eBy').textContent='Enter your name first';$('fBy').focus();return}$('fAssign').value=v};
+$('fFiles').onchange=e=>{addPending(e.target.files);e.target.value=''};
+$('fThumbs').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;const[f]=NF.files.splice(+b.dataset.rm,1);URL.revokeObjectURL(f.url);renderPending()};
+for(const ev of['dragover','dragenter'])$('fDrop').addEventListener(ev,e=>{e.preventDefault();$('fDrop').classList.add('over')});
+$('fDrop').addEventListener('dragleave',()=>$('fDrop').classList.remove('over'));
+$('fDrop').addEventListener('drop',e=>{e.preventDefault();$('fDrop').classList.remove('over');addPending(e.dataTransfer.files)});
+function showHist(){
+  const box=$('fHist');const k=NF.channel?ckey(NF.channel,$('fContact').value):'';const ord=$('fOrder').value.trim().replace(/^#/,'').toLowerCase();
+  const prev=S.tickets.filter(t=>(k&&t.ckey===k)||(ord.length>=3&&String(t.order||'').replace(/^#/,'').toLowerCase()===ord)).sort((a,b)=>b.createdAt-a.createdAt);
+  if(!prev.length){box.innerHTML='';return}
+  const open=prev.filter(t=>t.status!=='resolved');
+  if(!$('fName').value){$('fName').value=prev[0].name;$('eName').textContent='';$('fName').removeAttribute('aria-invalid')}
+  box.innerHTML=`<div class="hist${open.length?' warn':''}"><b>${open.length?`This customer already has ${open.length} open complaint${open.length>1?'s':''}. Add an update there instead?`:`Returning customer: ${prev.length} earlier complaint${prev.length>1?'s':''}`}</b>
+  <div class="hlist">${prev.slice(0,5).map(t=>`<button type="button" data-open="${esc(t.id)}"><span class="pill s-${esc(t.status)}">${esc(ST[t.status])}</span><b>${esc(t.id)}</b> ${esc(t.type)} · ${esc(rel(t.createdAt))}</button>`).join('')}</div></div>`;
+}
+$('fContact').oninput=()=>{$('eContact').textContent='';$('fContact').removeAttribute('aria-invalid');showHist()};
+$('fOrder').oninput=showHist;
+$('fHist').onclick=e=>{const b=e.target.closest('[data-open]');if(b){$('newDlg').close();openTicket(b.dataset.open)}};
+for(const k of['By','Name','Concern'])$('f'+k).oninput=()=>{$('e'+k).textContent='';$('f'+k).removeAttribute('aria-invalid')};
+$('newForm').onsubmit=e=>{
+  e.preventDefault();if($('fSave').disabled)return;
+  const name=$('fName').value.trim(),brand='Peeperly',concern=$('fConcern').value.trim(),ch=NF.channel,raw=$('fContact').value.trim();
+  const errs=[],msgs=[];
+  const bad=(k,el,m)=>{$('e'+k).textContent=m;el&&el.setAttribute('aria-invalid','true');errs.push(el);msgs.push(m)};
+  const by=canon($('fBy').value);
+  if(!by)bad('By',$('fBy'),'Enter your name so support knows who raised this issue');
+  if(!ch)bad('Chan',null,'Tap where the customer messaged or called from');
+  if(raw&&ch){const kd=CH[ch].kind,n=normContact(ch,raw);
+    if(kd==='phone'&&n.length!==10)bad('Contact',$('fContact'),'Enter a 10-digit number, or leave it empty');
+    if(kd==='ig'&&!/^[a-z0-9._]{1,30}$/.test(n))bad('Contact',$('fContact'),'Enter just the username, like @priya.cases');
+    if(kd==='email'&&!/^\S+@\S+\.\S+$/.test(n))bad('Contact',$('fContact'),'Enter a full email like name@gmail.com');}
+  if(!name)bad('Name',$('fName'),'Enter the customer name');else if(name.length<2)bad('Name',$('fName'),'Customer name looks too short');
+  if(!NF.type)bad('Type',null,'Tap the type of issue');
+  if(concern.length<5)bad('Concern',$('fConcern'),'Write or paste what the customer said');
+  if(errs.length){$('fErrSum').innerHTML=`Please fix ${msgs.length===1?'this':'these '+msgs.length+' things'} before saving:<ul>${msgs.map(m=>'<li>'+esc(m)+'</li>').join('')}</ul>`;$('fErrSum').scrollIntoView({block:'start',behavior:'smooth'});const f=errs.find(Boolean);if(f)setTimeout(()=>f.focus({preventScroll:true}),350);return}
+  $('fErrSum').innerHTML='';
+  if(!online())return;
+  (async()=>{
+    const now=Date.now(),assignee=canon($('fAssign').value),contact=normContact(ch,raw),files=NF.files.map(f=>f.file);
+    if(assignee&&!inList(supNames(),assignee)&&!await ask('Assign to '+assignee+'?',assignee+' is not in the support team yet. Check the spelling. If it is right, they will be added to the support team.','Yes, assign'))return $('fAssign').focus();
+    const t={name,channel:ch,contact,ckey:ckey(ch,raw),order:$('fOrder').value.trim(),brand,type:NF.type,priority:NF.pri,concern,status:'open',assignee,followUp:'',createdAt:now,updatedAt:now,createdBy:by,lastNote:'',resolution:'',resolvedAt:0,shotCount:0};
+    $('fSave').disabled=true;$('fSave').textContent=files.length?'Saving screenshots…':'Saving…';
+    let id;
+    try{
+      id=await freeRef();
+      await S.store.set(id,t);
+      await S.store.addLog(id,{id:nid(),t:now,by,kind:'created',text:'Complaint logged'+(assignee?' and assigned to '+assignee:'')});
+      let n=0,failed=0;
+      for(const f of files){try{await S.store.addShot(id,{...(await makeShot(f)),by});n++}catch(x){failed++;console.error(x)}}
+      if(n)await S.store.patch(id,{shotCount:n});
+      ensureTeam(by,by===S.me?S.role:'raise');if(assignee)ensureTeam(assignee,'support');
+      try{localStorage.setItem('pp-lastChan',ch)}catch(x){}
+      $('newDlg').close();toast(failed?`Saved as ${id}, but ${failed} screenshot${failed>1?'s':''} could not be saved`:'Saved as '+id);
+    }catch(x){fail(x);$('fSave').disabled=false;$('fSave').textContent='Save complaint'}
+  })();
+};
+
+/* ---------- ticket detail ---------- */
+const cur=()=>S.tickets.find(t=>t.id===S.openId);
+function openTicket(id){
+  if(S.unsubLog)S.unsubLog();if(S.unsubShots)S.unsubShots();S.logs=[];S.shots=[];S.openId=id;
+  $('dNote').value=S.drafts[id]||'';$('eNote').textContent='';$('dResText').value=S.drafts[id+':r']||'';$('dResolveBox').hidden=!$('dResText').value;$('eRes').textContent='';$('eResBy').textContent='';if($('dResText').value)$('dResBy').value=S.me||'';
+  {const t=S.tickets.find(x=>x.id===id);if(t){S.seen[S.me+'|'+id]=t.status==='resolved'?t.resolvedAt:t.updatedAt;saveSeen();setTimeout(()=>{renderTabs();renderList();renderGreet()})}}
+  $('dQuick').innerHTML=(isSup()?QUICK:QUICKR).map(q=>`<button type="button">${esc(q)}</button>`).join('');
+  $('dDelete').hidden=!S.canDelete||!isSup();
+  fillDetail();renderShots();
+  S.unsubLog=S.store.subLog(id,l=>{S.logs=l;renderLog()});
+  S.unsubShots=S.store.subShots(id,l=>{S.shots=l;renderShots();const t=cur();if(t&&t.shotCount!==l.length&&!busyShots)S.store.patch(id,{shotCount:l.length}).catch(()=>{})});
+  if(!$('drawer').open)$('drawer').showModal();
+  $('drawer').querySelector('.dlg-b').scrollTop=0;
+}
+$('drawer').addEventListener('close',()=>{if(S.unsubLog)S.unsubLog();if(S.unsubShots)S.unsubShots();S.unsubLog=S.unsubShots=null;S.openId=null});
+function contactActions(t){
+  const k=(CH[t.channel]||CH.Other).kind,c=t.contact,out=[];
+  if(k==='ig'&&c)out.push(`<a class="btn ig" href="https://instagram.com/${encodeURIComponent(c)}" target="_blank" rel="noopener">${svg(IC.Instagram)}Open @${esc(c)}</a>`);
+  if(k==='phone'&&c.length===10){out.push(`<a class="btn wa" href="https://wa.me/91${esc(c)}" target="_blank" rel="noopener">${svg(IC.WhatsApp)}WhatsApp</a>`);out.push(`<button class="btn" type="button" data-copy="${esc(c)}">${svg(IC.Call)}${esc(showContact(t))} · Copy</button>`)}
+  if(k==='email'&&c)out.push(`<button class="btn" type="button" data-copy="${esc(c)}">${svg(IC.Email)}${esc(c)} · Copy</button>`);
+  if(k==='text'&&c)out.push(`<button class="btn" type="button" data-copy="${esc(c)}">${svg(IC[t.channel]||IC.Other)}${esc(c)} · Copy</button>`);
+  if(!c)out.push(`<span class="chip" style="min-height:36px;padding:0 14px">${svg(IC[t.channel]||IC.Other,15)}Came via ${esc(t.channel)}</span>`);
+  if(t.order)out.push(`<button class="btn" type="button" data-copy="${esc(t.order)}">Order ${esc(t.order)} · Copy</button>`);
+  return out.join('');
+}
+function fillDetail(){
+  const t=cur();if(!t){if($('drawer').open){$('drawer').close();toast('That ticket was deleted')}return}
+  $('dName').textContent=t.name;$('dAv').innerHTML=avCh(t,'lg').replace(/^<span class="avw">|<\/span>$/g,'');
+  $('dSub').textContent=t.id+' · via '+t.channel+' · logged '+fmt(t.createdAt)+(t.createdBy?' by '+t.createdBy:'');
+  $('dContact').innerHTML=contactActions(t);
+  $('dStatus').setAttribute('aria-disabled',String(!isSup()));$('dStatusNote').hidden=isSup();
+  $('dStatus').innerHTML=Object.entries(ST).map(([k,l])=>`<button type="button" class="s-${k}" data-s="${k}" aria-pressed="${t.status===k}">${l}</button>`).join('');
+  $('dResolution').innerHTML=t.status==='resolved'&&t.resolution?`<div class="sec"><h3>Resolution</h3><div class="resol">${esc(t.resolution)}<small>Resolved by <b>${esc(t.resolvedBy||'—')}</b> · ${esc(fmt(t.resolvedAt))}</small></div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn" id="dReopen">Not solved? Reopen</button><span style="font-size:13px;color:var(--mute)">Write the reason in "Add an update" first</span></div></div>`:'';
+  $('dAssignWrap').hidden=!isSup();$('dAssignRO').hidden=isSup();$('dAssignRO').innerHTML=t.assignee?esc(t.assignee):'<span class="flag">Not assigned yet</span>';
+  if(document.activeElement!==$('dAssign'))$('dAssign').value=t.assignee||'';
+  $('dFollow').min=today();if(document.activeElement!==$('dFollow'))$('dFollow').value=t.followUp||'';
+  $('dConcern').textContent=t.concern;
+  $('dPriV').innerHTML=(t.priority==='urgent'?'<span class="urg">URGENT</span>':'Normal')+` <button type="button" class="btn mini" id="dPri">${t.priority==='urgent'?'Make normal':'Make urgent'}</button>`;
+  $('dBy').textContent=t.createdBy||'—';$('dType').textContent=t.type;$('dBrand').textContent=t.brand;$('dOrder').textContent=t.order||'Not given';
+  const fl=flag(t);$('dUpd').innerHTML=esc(rel(t.updatedAt))+(fl?` <span class="flag">· ${esc(fl)}</span>`:'');
+  const prev=t.ckey?S.tickets.filter(x=>x.ckey===t.ckey&&x.id!==t.id).sort((a,b)=>b.createdAt-a.createdAt):[];
+  $('dHist').innerHTML=prev.length?`<div class="hist"><b>Other complaints from this customer (${prev.length})</b><div class="hlist">${prev.map(x=>`<button type="button" data-open="${esc(x.id)}"><span class="pill s-${esc(x.status)}">${esc(ST[x.status])}</span><b>${esc(x.id)}</b> ${esc(x.type)} · ${esc(rel(x.createdAt))}</button>`).join('')}</div></div>`:'';
+}
+let busyShots=0;
+function renderShots(){
+  const list=S.shots.slice().sort((a,b)=>a.t-b.t);
+  $('dShotN').textContent=list.length?list.length+' attached':'';
+  $('dShots').innerHTML=list.map((s,i)=>{const src=safeSrc(s);return src?`<div class="th"><button type="button" class="open" data-i="${i}" aria-label="Open screenshot ${i+1}"><img src="${esc(src)}" alt="Screenshot ${i+1}" loading="lazy"></button></div>`:''}).join('')
+    +Array.from({length:busyShots},()=>'<div class="th busy"></div>').join('')
+    +`<button type="button" class="add-th" id="dShotAdd">${svg(IC.img,22)}<span>Add</span></button>`;
+}
+async function addShots(files){
+  const ok=imgFiles(files),id=S.openId;if(!ok.length){toast('Only images can be added',null,true);return}if(!online())return;
+  needName(async()=>{
+    busyShots=ok.length;renderShots();let n=0;
+    for(const f of ok){try{await S.store.addShot(id,await makeShot(f));n++}catch(x){fail(x);break}finally{busyShots=Math.max(0,busyShots-1);renderShots()}}
+    if(n){const now=Date.now();try{await S.store.patch(id,{shotCount:S.shots.length,updatedAt:now});await S.store.addLog(id,{id:nid(),t:now,by:S.me,kind:'status',text:`Added ${n} screenshot${n>1?'s':''}`});toast(n>1?n+' screenshots added':'Screenshot added')}catch(x){fail(x)}}
+  });
+}
+$('dShots').onclick=e=>{const o=e.target.closest('[data-i]');if(o)return openLb(+o.dataset.i);if(e.target.closest('#dShotAdd'))$('dFiles').click()};
+$('dAddShot').onclick=()=>$('dFiles').click();
+$('dFiles').onchange=e=>{addShots(e.target.files);e.target.value=''};
+document.addEventListener('paste',e=>{const files=imgFiles(e.clipboardData&&e.clipboardData.files);if(!files.length)return;
+  if($('newDlg').open){e.preventDefault();addPending(files)}else if($('drawer').open&&!$('lb').open){e.preventDefault();addShots(files)}});
+
+let lbI=0;
+const lbList=()=>S.shots.slice().sort((a,b)=>a.t-b.t).filter(s=>safeSrc(s));
+function openLb(i){const l=lbList();if(!l.length)return;lbI=(i+l.length)%l.length;const s=l[lbI];$('lbImg').src=safeSrc(s);$('lbCap').textContent=`${lbI+1} of ${l.length} · added by ${s.by||'someone'}, ${fmt(s.t)}`;$('lbPrev').disabled=$('lbNext').disabled=l.length<2;if(!$('lb').open)$('lb').showModal()}
+$('lbPrev').onclick=()=>openLb(lbI-1);$('lbNext').onclick=()=>openLb(lbI+1);
+$('lb').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')openLb(lbI-1);if(e.key==='ArrowRight')openLb(lbI+1)});
+$('lbDel').onclick=async()=>{const s=lbList()[lbI],id=S.openId;if(!s)return;$('lb').close();if(!await ask('Remove this screenshot?','It will be removed from the ticket for everyone.','Yes, remove'))return;if(!online())return;
+  try{await S.store.delShot(id,s.id);if(s.asset&&S.assets)S.assets.delete(s.asset).catch(()=>{});const now=Date.now();await S.store.patch(id,{shotCount:Math.max(0,S.shots.length),updatedAt:now});await S.store.addLog(id,{id:nid(),t:now,by:S.me||'Someone',kind:'status',text:'Removed a screenshot'});toast('Screenshot removed')}catch(x){fail(x)}};
+
+function renderLog(){
+  const l=S.logs.slice().sort((a,b)=>b.t-a.t);
+  $('dLog').innerHTML=l.length?l.map(n=>`<li class="k-${esc(n.kind)}">${av(n.by||'?','sm')}<div><div class="who"><b>${esc(n.by||'Someone')}</b> · ${esc(fmt(n.t))}</div><div class="${n.kind==='note'||n.kind==='resolved'?'txt':'sys'}">${esc(n.text)}</div></div></li>`).join(''):'<li><span></span><div class="sys">No history yet</div></li>';
+}
+$('dContact').onclick=async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);toast('Copied')}catch(x){toast('Copy blocked, select the text and copy it')}};
+$('dHist').onclick=e=>{const b=e.target.closest('[data-open]');if(b)openTicket(b.dataset.open)};
+
+async function change(fields,logText,kind,undoable,actor){
+  let ok=false;const t=cur();if(!t)return false;if(!online())return false;const id=t.id,before={};
+  for(const k of Object.keys(fields))before[k]=t[k]??'';before.updatedAt=t.updatedAt;before.lastBy=t.lastBy||'';before.lastRole=t.lastRole||'';before.lastNote=t.lastNote||'';
+  const n={id:nid(),t:Date.now(),by:actor||S.me,kind,text:logText};
+  try{
+    await S.store.patch(id,{...fields,updatedAt:n.t,lastNote:kind==='note'||kind==='resolved'?logText:(t.lastNote||''),lastBy:n.by,lastRole:S.role||'support'});
+    S.seen[S.me+'|'+id]=fields.resolvedAt||n.t;saveSeen();
+    await S.store.addLog(id,n);
+    ok=true;toast(logText.length>60?'Saved':logText,undoable?async()=>{try{await S.store.patch(id,before);await S.store.delLog(id,n.id);toast('Undone')}catch(x){fail(x)}}:null);
+  }catch(x){fail(x)}
+  return ok;
+}
+$('dStatus').onclick=e=>{const b=e.target.closest('[data-s]');const t=cur();if(!b||!t||b.dataset.s===t.status)return;
+  if(!isSup()){toast('Only the support team changes the status');return}
+  const s=b.dataset.s;
+  if(t.status==='resolved'){$('eNote').textContent='To reopen, write why in this box, then tap "Not solved? Reopen" above';$('dNote').focus();$('dNote').scrollIntoView({block:'center',behavior:'smooth'});return}
+  if(s==='resolved'){$('dResolveBox').hidden=false;$('eRes').textContent='';$('eResBy').textContent='';$('dResBy').value=S.me||t.assignee||'';($('dResBy').value?$('dResText'):$('dResBy')).focus();return}
+  $('dResolveBox').hidden=true;
+  needName(()=>change({status:s,...(t.status==='resolved'?{resolution:'',resolvedAt:0,resolvedBy:''}:{})},(t.status==='resolved'?'Reopened: ':'Status: ')+ST[s],'status',true));
+};
+$('dResolution').onclick=e=>{if(e.target.id!=='dReopen')return;const v=$('dNote').value.trim();
+  if(!v){$('eNote').textContent='Write why it is being reopened, then tap "Not solved? Reopen" again';$('dNote').focus();$('dNote').scrollIntoView({block:'center'});return}
+  needName(async()=>{const ok=await change({status:'open',resolution:'',resolvedAt:0,resolvedBy:''},'Reopened: '+v,'note',false);if(ok){$('dNote').value='';delete S.drafts[S.openId];$('drawer').close()}})};
+$('dResCancel').onclick=()=>{$('dResolveBox').hidden=true};
+$('dResSave').onclick=async()=>{if($('dResSave').disabled)return;const by=canon($('dResBy').value),v=$('dResText').value.trim();let bad=0;
+  $('eResBy').textContent=by?'':'Enter the name of the person who resolved it';$('eRes').textContent=v.length<5?'Write what was done, so anyone can see it if the customer comes back':'';
+  if(!by){$('dResBy').focus();return}if(v.length<5){$('dResText').focus();return}
+  if(!S.me){S.me=by;try{localStorage.setItem('pp-me',by)}catch(x){}renderMe()}
+  $('dResSave').disabled=true;ensureTeam(by,'support');
+  const ok=await change({status:'resolved',resolution:v,resolvedAt:Date.now(),resolvedBy:by,followUp:''},v,'resolved',true,by);$('dResSave').disabled=false;if(ok){$('dResolveBox').hidden=true;$('dResText').value='';delete S.drafts[S.openId+':r'];$('drawer').close()}};
+$('dResBy').oninput=()=>{$('eResBy').textContent=''};
+async function assignTo(raw){const t=cur();if(!t)return;const v=canon(raw);$('dAssign').value=v;if(v===(t.assignee||''))return;
+  if(v&&!inList(supNames(),v)&&!await ask('Assign to '+v+'?',v+' is not in the support team yet. Check the spelling. If it is right, they will be added to the support team.','Yes, assign')){$('dAssign').value=t.assignee||'';return}
+  needName(()=>{ensureTeam(v,'support');change({assignee:v,...(v&&t.status==='open'?{status:'working'}:{})},v?'Assigned to '+v:'Unassigned','assign',true)})}
+$('dAssign').onchange=e=>assignTo(e.target.value);
+$('dAssign').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}};
+$('dAssignMe').onclick=()=>needName(()=>assignTo(S.me));
+$('dFollow').onchange=e=>{const v=e.target.value;if(v&&v<today()){toast('Pick today or a later date',null,true);e.target.value=(cur()||{}).followUp||'';return}needName(()=>change({followUp:v},v?'Follow-up set for '+new Date(v+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'Follow-up date removed','status',false))};
+$('dPriV').onclick=e=>{if(e.target.id!=='dPri')return;const t=cur();const p=t.priority==='urgent'?'normal':'urgent';needName(()=>change({priority:p},'Priority: '+(p==='urgent'?'Urgent':'Normal'),'status',true))};
+$('dQuick').onclick=e=>{const b=e.target.closest('button');if(!b)return;const ta=$('dNote');ta.value=(ta.value.trim()?ta.value.trim()+'. ':'')+b.textContent;ta.focus();$('eNote').textContent=''};
+$('dNote').oninput=()=>{$('eNote').textContent='';if(S.openId)S.drafts[S.openId]=$('dNote').value};
+$('dResText').oninput=()=>{$('eRes').textContent='';if(S.openId)S.drafts[S.openId+':r']=$('dResText').value};
+$('dNoteSave').onclick=()=>{if($('dNoteSave').disabled)return;const v=$('dNote').value.trim();if(!v){$('eNote').textContent='Type what you did first';$('dNote').focus();return}
+  needName(async()=>{const t=cur();const extra=t&&t.status==='open'&&isSup()?{status:'working'}:{};$('dNoteSave').disabled=true;$('dNoteSave').textContent='Saving…';
+    const ok=await change(extra,v,'note',false);$('dNoteSave').disabled=false;$('dNoteSave').textContent='Save update';if(ok){$('dNote').value='';delete S.drafts[t.id];$('drawer').close()}})};
+$('dCopy').onclick=async()=>{const t=cur();if(!t)return;const c=showContact(t);
+  const txt=`*${t.id}* · ${ST[t.status]}${t.priority==='urgent'?' · URGENT':''}\n${t.name} · ${t.channel}${c?' '+c:''}${t.order?' · Order '+t.order:''}\n${t.brand} · ${t.type}\nConcern: ${t.concern}\nRaised by: ${t.createdBy||'—'} · ${t.status==='resolved'?'Resolved by: '+(t.resolvedBy||'—'):t.assignee?'Assigned: '+t.assignee:'Not assigned'}${t.status==='resolved'&&t.resolution?'\nResolution: '+t.resolution:t.lastNote?'\nLatest: '+t.lastNote:''}${t.shotCount?'\nScreenshots: '+t.shotCount+' on the desk':''}`;
+  try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it in the group.')}catch(x){toast('Copy blocked by the browser')}};
+function ask(title,body,yes,word){return new Promise(res=>{$('cTitle').textContent=title;$('cBody').textContent=body;$('cYes').textContent=yes;const d=$('confirmDlg');
+  $('cYes').className='btn '+(word||/delete|discard|remove/i.test(yes)?'dangerfill':'pri');$('cTypeWrap').hidden=!word;$('cType').value='';$('cYes').disabled=!!word;
+  if(word){$('cTypeL').textContent='Type '+word+' to confirm';$('cType').oninput=()=>{$('cYes').disabled=$('cType').value.trim().toUpperCase()!==word};$('cType').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!$('cYes').disabled)$('cYes').click()}}}
+  const done=v=>{d.onclose=null;d.close();res(v)};$('cYes').onclick=()=>done(true);$('cNo').onclick=()=>done(false);d.onclose=()=>res(false);d.showModal();(word?$('cType'):$('cNo')).focus()})}
+$('dDelete').onclick=async()=>{const t=cur();if(!t)return;
+  if(!await ask('Delete this complaint?',`Delete ${t.id} (${t.name})? Its history and screenshots go too. This cannot be undone. Usually you should mark it Resolved instead.`,'Delete forever','DELETE'))return;if(!online())return;
+  {const id=t.id;try{for(const n of S.logs)await S.store.delLog(id,n.id);for(const s of S.shots){await S.store.delShot(id,s.id);if(s.asset&&S.assets)S.assets.delete(s.asset).catch(()=>{})}await S.store.del(id);$('drawer').close();toast('Deleted '+id)}catch(x){fail(x)}}};
+
+/* ---------- team ---------- */
+function renderTeam(){
+  const li=(l,k,emp)=>l.length?l.map(n=>`<li>${av(n,'sm')}<span>${esc(n)}</span><button class="btn ghost mini" type="button" data-rm="${esc(n)}" data-k="${k}">Remove</button></li>`).join(''):`<li style="padding:10px 16px"><span style="color:var(--mute);font-weight:500">${emp}</span></li>`;
+  $('teamList').innerHTML=li(S.team,'names','No one yet. People are added automatically when they pick this team.');
+  $('raiseList').innerHTML=li(S.raisers,'raisers','No one yet. People are added automatically when they pick this team.');
+}
+$('teamBtn').onclick=()=>{renderTeam();$('teamIn').value='';$('teamRole').value='support';$('teamDlg').showModal();$('teamIn').focus()};
+$('teamForm').onsubmit=async e=>{e.preventDefault();const v=canon($('teamIn').value);if(!v){$('teamIn').focus();return}
+  if(inList(S.team,v)||inList(S.raisers,v)){toast(v+' is already in a team',null,true);return}if(!online())return;
+  const d={names:S.team.slice(),raisers:S.raisers.slice()};($('teamRole').value==='raise'?d.raisers:d.names).push(v);
+  try{await S.store.setTeam(d);$('teamIn').value='';$('teamIn').focus()}catch(x){fail(x)}};
+$('teamDlg').onclick=async e=>{const b=e.target.closest('[data-rm]');if(!b)return;const nm=b.dataset.rm,k=b.dataset.k;
+  if(!await ask('Remove '+nm+'?','They will no longer be suggested. Complaints already linked to them stay as they are.','Yes, remove'))return;
+  const d={names:S.team.filter(n=>!(k==='names'&&n===nm)),raisers:S.raisers.filter(n=>!(k==='raisers'&&n===nm))};try{await S.store.setTeam(d)}catch(x){fail(x)}};
+
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return;
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return;
+  if(e.key==='n'||e.key==='N'){e.preventDefault();if(!$('newBtn').disabled)openNew()}
+  else if(e.key==='/'){e.preventDefault();$('q').focus()}
+});
+const newDirty=()=>!!($('fConcern').value.trim()||$('fName').value.trim()||$('fContact').value.trim()||NF.files.length);
+async function closeNew(){if(newDirty()&&!await ask('Discard this complaint?','You have typed details that are not saved yet. If you close now, they will be lost.','Yes, discard'))return;$('newDlg').close()}
+$('newDlg').addEventListener('cancel',e=>{e.preventDefault();closeNew()});
+const drawerDirty=()=>!!($('dNote').value.trim()||(!$('dResolveBox').hidden&&$('dResText').value.trim()));
+async function closeDrawer(){if(drawerDirty()&&!await ask('Discard what you typed?','Your update is not saved yet. Go back and tap the save button to keep it.','Yes, discard'))return;if(S.openId){delete S.drafts[S.openId];delete S.drafts[S.openId+':r']}$('dNote').value='';$('dResText').value='';$('dResolveBox').hidden=true;$('drawer').close()}
+$('drawer').addEventListener('cancel',e=>{e.preventDefault();if(!$('confirmDlg').open)closeDrawer()});
+document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(!c)return;const d=c.closest('dialog');if(d.id==='newDlg')closeNew();else if(d.id==='drawer')closeDrawer();else d.close()});
+addEventListener('beforeunload',e=>{if(($('newDlg').open&&newDirty())||($('drawer').open&&drawerDirty())||busyShots||$('fSave').disabled){e.preventDefault();e.returnValue=''}});
+
+/* ---------- start ---------- */
+function start(store,note,sample){
+  S.store=store;
+  if(note){$('noticeTxt').textContent=note;$('notice').hidden=false}
+  const timer=setTimeout(()=>{if(!S.loaded){const m=$('loadMsg');if(m)m.textContent='Still connecting… complaints will appear as soon as the connection is back.'}},10000);
+  store.subTickets((rows,meta)=>{
+    if(!meta||meta.fromCache===false)clearTimeout(timer);
+    S.tickets=rows.map(fix);S.loaded=true;
+    renderFilters();renderAll();
+  },()=>{clearTimeout(timer);S.loaded=true;renderList();toast('Could not load complaints. Reload the page.')});
+  store.subTeam(d=>{S.team=d.names;S.raisers=d.raisers;renderFilters();if($('teamDlg').open)renderTeam();if(S.openId)fillDetail()});
+}
+$('fDrop').querySelector('.ic').innerHTML=svg(IC.img,22);
+setTimeout(()=>{if(!(S.me&&S.role)&&!document.querySelector('dialog[open]'))openName()},400);
+renderMe();renderFilters();renderAll();
+setInterval(()=>{if(S.loaded){renderTabs();renderList();renderGreet()}},60000);
+if(window.claude&&window.claude.use){
+  (async()=>{
+    const db=await window.claude.use('db').catch(()=>null);
+    if(!db)return start(localStore(),'Shared storage is not available right now, so complaints are only saved in this browser.',false);
+    start(dbStore(db));
+    S.assets=await window.claude.use('assets').catch(()=>null);
+    const user=await window.claude.use('user').catch(()=>null);
+    if(user){
+      try{if(!S.me){const p=await user.me();if(p&&p.name){S.me=p.name;try{localStorage.setItem('pp-me',p.name)}catch(e){}renderMe();renderFilters();renderGreet()}}}catch(e){}
+      try{const w=await user.can('data.write');if(w===false){$('newBtn').disabled=true;$('noticeTxt').textContent='You have view-only access. Ask the owner to make you a Contributor to log complaints.';$('notice').hidden=false}}catch(e){}
+      try{S.canDelete=!!(await user.canEdit())}catch(e){}
+    }
+  })();
+}else{
+  (async()=>{
+    let wrong=false;
+    for(;;){
+      try{await api('ping');break}
+      catch(e){
+        if(e.code==='locked'){CODE=await askCode(wrong&&CODE);wrong=true;try{localStorage.setItem('pp-code',CODE)}catch(x){}continue}
+        if(e.code==='no_db')return start(localStore(),'The database is not connected yet, so complaints are only saved in this browser. Connect Neon in Vercel and redeploy.',true);
+        if(e.code==='no_api'||location.protocol==='file:')return start(localStore(),'Preview mode: entries are saved only in this browser. On the live site, both teams share them.',true);
+        return start(localStore(),'Could not reach the server, so complaints are only saved in this browser for now. Reload to try again.',true);
+      }
+    }
+    S.assets=apiAssets;start(apiStore());
+    if(!(S.me&&S.role)&&!document.querySelector('dialog[open]'))setTimeout(openName,100);
+  })();
+}
+}
+</script>
+</body>
+</html>

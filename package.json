@@ -1,0 +1,13 @@
+{
+  "name": "peeperly-support",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Peeperly customer support complaint tracker. Static page plus Vercel functions on Neon Postgres.",
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
