@@ -11,7 +11,7 @@
 ## Deploy
 1. Vercel → Add New → Project → import `millionskart/peeperly-support` → Deploy (no build settings needed).
 2. Project → Storage → Create Database → Neon (free, Singapore) → connect to this project. This adds `DATABASE_URL`.
-3. Optional: Settings → Environment Variables → `ACCESS_CODE` = a code you share with the team. Leave it out and anyone with the link can open the desk.
+3. Access code is set in `lib/db.js` (DEFAULT_CODE). To change it without editing code, add `ACCESS_CODE` in Vercel Environment Variables; that overrides the default.
 4. Redeploy so the new variables load.
 5. Settings → Domains → add `support.millionskart.com`, then in GoDaddy add a CNAME `support` → `cname.vercel-dns.com`.
 
