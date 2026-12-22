@@ -252,6 +252,18 @@ textarea.in{min-height:120px;resize:vertical;line-height:1.47}
 .team-list li{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:980px;padding:5px}
 .team-list li>span:not(.av){flex:1;font-weight:500}
 #fHist:empty{display:none}
+#actDlg{width:min(860px,calc(100% - 24px));height:calc(100% - 24px)}
+#actDlg[open]{display:flex;flex-direction:column}
+#actDlg .dlg-b{flex:1;overflow:auto}
+.actf{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}.actf .in{flex:1 1 200px}.actf select.in{flex:0 1 200px}
+.act{list-style:none;margin:0;padding:0}
+.act li{display:grid;grid-template-columns:28px 1fr auto;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.act .day{display:block;border:0;font-size:13px;font-weight:600;color:var(--mute);padding:18px 0 6px}
+.act .day+li{border-top:0}
+.act time{font-size:13px;color:var(--mute);white-space:nowrap}
+.act .txt{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mute);font-size:14px;margin-top:2px}
+.act button.lk{all:unset;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.act button.lk:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #offline{position:fixed;top:0;left:0;right:0;z-index:70;background:var(--warn);color:#fff;text-align:center;font-size:14px;font-weight:600;padding:8px 16px}
 @media(prefers-reduced-motion:no-preference){.sk{animation:sh 1.4s linear infinite}@keyframes sh{to{background-position:-200% 0}}
@@ -274,6 +286,7 @@ textarea.in{min-height:120px;resize:vertical;line-height:1.47}
       <div class="hdr-actions">
         <button class="hbtn" id="meBtn" type="button">You: <b id="meName">set your name</b></button>
         <button class="hbtn" id="teamBtn" type="button">Team</button>
+        <button class="hbtn" id="actBtn" type="button" hidden>Activity log</button>
         <button class="cta" id="newBtn" type="button"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v14M2 9h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>New complaint <kbd>N</kbd></button>
       </div>
     </div>
@@ -299,7 +312,7 @@ textarea.in{min-height:120px;resize:vertical;line-height:1.47}
     <div class="dlg-h"><h2 id="newTitle">New complaint</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
     <div class="dlg-b f">
       <div class="errsum" id="fErrSum" role="alert" tabindex="-1"></div>
-      <div><label class="l" for="fBy">Raised by <span class="req">*</span> <span class="opt">who is logging this issue</span></label>
+      <div id="fByBox"><label class="l" for="fBy">Raised by <span class="req">*</span> <span class="opt">who is logging this issue</span></label>
         <input class="in" id="fBy" maxlength="40" list="allNamesL" autocomplete="off" placeholder="Your name, e.g. Rahul"><div class="err" id="eBy"></div></div>
       <div><span class="l">Where did the customer reach out? <span class="req">*</span></span><div class="chan" id="fChan" role="group" aria-label="Channel"></div><div class="err" id="eChan"></div></div>
       <div class="row2">
@@ -315,13 +328,13 @@ textarea.in{min-height:120px;resize:vertical;line-height:1.47}
       <div><span class="l">What is the issue? <span class="req">*</span></span><div class="seg" id="fType" role="group" aria-label="Issue type"></div><div class="err" id="eType"></div></div>
       <div><label class="l" for="fConcern">Customer's concern <span class="req">*</span></label>
         <textarea class="in" id="fConcern" maxlength="3000" placeholder="Paste the customer's message or write what they said"></textarea><div class="err" id="eConcern"></div></div>
-      <div><span class="l">Screenshots <span class="opt">optional</span></span>
+      <div id="fShotWrap"><span class="l">Screenshots <span class="opt">optional</span></span>
         <button type="button" class="drop" id="fDrop"><span class="ic"></span><span><b>Add screenshots</b><span>Tap to choose, drag them here, or paste with Ctrl+V</span></span></button>
         <input type="file" id="fFiles" accept="image/*" multiple hidden>
         <div class="thumbs" id="fThumbs"></div></div>
       <div class="row2">
         <div><span class="l">Priority</span><div class="seg" id="fPri" role="group" aria-label="Priority"></div></div>
-        <div><label class="l" for="fAssign">Assign to <span class="opt">optional</span></label><div class="assign"><input class="in" id="fAssign" maxlength="40" list="teamNames" autocomplete="off" placeholder="Type a name"><button type="button" class="btn mini" id="fAssignMe">Me</button></div></div>
+        <div id="fAssignBox"><label class="l" for="fAssign">Assign to <span class="opt">optional</span></label><div class="assign"><input class="in" id="fAssign" maxlength="40" list="teamNames" autocomplete="off" placeholder="Type a name"><button type="button" class="btn mini" id="fAssignMe">Me</button></div></div>
       </div>
     </div>
     <div class="dlg-f" style="align-items:center"><span class="hint" style="margin:0 auto 0 0"><span class="req">*</span> required</span><button class="btn ghost" type="button" data-close>Cancel</button><button class="btn pri big" type="submit" id="fSave">Save complaint</button></div>
@@ -368,7 +381,7 @@ textarea.in{min-height:120px;resize:vertical;line-height:1.47}
     </div>
     <div class="sec"><h3>History</h3><ul class="tl" id="dLog"></ul></div>
   </div>
-  <div class="dlg-f"><button class="btn danger" type="button" id="dDelete">Delete</button><button class="btn" type="button" id="dCopy">Copy for group</button></div>
+  <div class="dlg-f"><button class="btn pri" type="button" id="dEdit">Edit complaint</button><span class="hint" id="dEditNote" style="margin:0;align-self:center"></span><button class="btn" type="button" id="dCopy">Copy for group</button></div>
 </dialog>
 
 <!-- Screenshot viewer -->
@@ -406,6 +419,17 @@ textarea.in{min-height:120px;resize:vertical;line-height:1.47}
     <form id="teamForm" class="tadd" novalidate><label class="sr" for="teamIn">Name</label><input class="in" id="teamIn" maxlength="40" placeholder="Add a name">
       <label class="sr" for="teamRole">Team</label><select class="in" id="teamRole"><option value="support">Support team</option><option value="raise">Raising team</option></select>
       <button class="btn pri" type="submit">Add</button></form>
+  </div>
+</dialog>
+
+<!-- Activity log -->
+<dialog id="actDlg" aria-labelledby="actTitle">
+  <div class="dlg-h"><h2 id="actTitle">Activity log</h2><span style="display:flex;gap:8px"><button class="btn mini" type="button" id="actRef">Refresh</button><button class="x" type="button" data-close aria-label="Close">×</button></span></div>
+  <div class="dlg-b">
+    <div class="actf"><label class="sr" for="actQ">Search the log</label><input class="in" id="actQ" type="search" autocomplete="off" placeholder="Search customer, complaint number or words">
+      <label class="sr" for="actWho">Person</label><select class="in" id="actWho"></select></div>
+    <ul class="act" id="actList"></ul>
+    <div style="text-align:center;padding:16px 0"><button class="btn" type="button" id="actMore" hidden>Show older</button></div>
   </div>
 </dialog>
 
@@ -465,12 +489,12 @@ const QUICK=['Messaged customer, no reply yet','Spoke to customer','Asked for ph
 const DAY=864e5;
 const QUICKR=['Customer messaged again','Customer is upset, please hurry','Customer shared more details','Told customer we are on it','Customer confirmed it is solved'];
 
-const S={role:'',raisers:[],seen:{},drafts:{},tickets:[],team:[],me:'',view:'todo',q:'',who:'all',brand:'all',openId:null,logs:[],shots:[],unsubLog:null,unsubShots:null,store:null,assets:null,loaded:false,canDelete:true};
+const S={role:'',raisers:[],seen:{},drafts:{},tickets:[],team:[],me:'',view:'all',q:'',who:'all',brand:'all',openId:null,logs:[],shots:[],unsubLog:null,unsubShots:null,store:null,assets:null,loaded:false};
 try{S.me=localStorage.getItem('pp-me')||'';S.role=localStorage.getItem('pp-role')||'';S.seen=JSON.parse(localStorage.getItem('pp-seen')||'{}')}catch(e){}
 const saveSeen=()=>{try{localStorage.setItem('pp-seen',JSON.stringify(S.seen))}catch(e){}};
 const isSup=()=>S.role!=='raise';
-try{const v=JSON.parse(localStorage.getItem('pp-filters')||'null');if(v)Object.assign(S,{view:v.view||'todo',who:v.who||'all',brand:v.brand||'all'});else if(S.role==='raise')S.who='raised'}catch(e){}
-const saveFilters=()=>{try{localStorage.setItem('pp-filters',JSON.stringify({view:S.view,who:S.who,brand:S.brand}))}catch(e){}};
+/* Filters are not remembered. Every visit starts with every complaint on screen, whoever logged it. */
+const saveFilters=()=>{};
 
 /* ---------- helpers ---------- */
 const pad=n=>String(n).padStart(2,'0');
@@ -494,8 +518,10 @@ const fix=t=>{const o={...t};if(!o.channel)o.channel=o.source&&CH[o.source]?o.so
 const safeSrc=s=>{const u=s.url||'',d=s.data||'';if(u.startsWith('/_blob/')||u.startsWith('/api/img?id=')||u.startsWith('https://'))return u;if(d.startsWith('data:image/'))return d;return''};
 
 let toastT;
-function toast(msg,undo,bad){$('toast').classList.toggle('bad',!!bad);$('toastTxt').textContent=msg;const u=$('toastUndo');u.hidden=!undo;u.onclick=()=>{$('toast').hidden=true;undo&&undo()};$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,undo?7000:3500)}
-function fail(e){console.error(e);const c=e&&e.code;if(navigator.onLine===false)return toast('You are offline, so this was not saved. Check your internet and try again.',null,true);if(c==='locked')return toast('The team access code has changed. Reload the page and enter the new code.',null,true);if(c==='no_db')return toast('The database is not connected yet, so this was not saved.',null,true);toast(c==='quota_exceeded'?'Storage is full. Remove old screenshots or resolved tickets.':c==='invalid_argument'?'You only have view access, so changes cannot be saved.':c==='unsupported_type'?(e.message||'That file type is not allowed.'):'Could not save. Check your connection and try again.',null,true)}
+/* A modal blocks everything outside it, so the message sits inside whichever panel is on top, and moves back when that panel closes. */
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{if(d.contains($('toast')))([...document.querySelectorAll('dialog[open]')].pop()||document.body).append($('toast'))}));
+function toast(msg,undo,bad){([...document.querySelectorAll('dialog[open]')].pop()||document.body).append($('toast'));$('toast').classList.toggle('bad',!!bad);$('toastTxt').textContent=msg;const u=$('toastUndo');u.hidden=!undo;u.onclick=()=>{$('toast').hidden=true;undo&&undo()};$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,undo?7000:3500)}
+function fail(e){console.error(e);const c=e&&e.code;if(navigator.onLine===false)return toast('You are offline, so this was not saved. Check your internet and try again.',null,true);if(c==='locked')return toast('The team access code has changed. Reload the page and enter the new code.',null,true);if(c==='not_owner'||c==='not_admin'||c==='kept')return toast(e.message,null,true);if(c==='no_db')return toast('The database is not connected yet, so this was not saved.',null,true);toast(c==='quota_exceeded'?'Storage is full. Remove old screenshots or resolved tickets.':c==='invalid_argument'?'You only have view access, so changes cannot be saved.':c==='unsupported_type'?(e.message||'That file type is not allowed.'):'Could not save. Check your connection and try again.',null,true)}
 function online(){if(navigator.onLine===false){toast('You are offline, so this cannot be saved yet. Check your internet and try again.',null,true);return false}return true}
 const setOffline=()=>{$('offline').hidden=navigator.onLine!==false};addEventListener('online',setOffline);addEventListener('offline',setOffline);setOffline();
 
@@ -529,10 +555,9 @@ function localStore(){
     async exists(id){return L.t.some(x=>x.id===id)},
     async set(id,t){L.t=L.t.filter(x=>x.id!==id).concat({...t,id});fire()},
     async patch(id,f){L.t=L.t.map(x=>x.id===id?{...x,...f}:x);fire()},
-    async del(id){L.t=L.t.filter(x=>x.id!==id);try{localStorage.removeItem('pp-log-'+id);localStorage.removeItem('pp-shot-'+id)}catch(e){}fire()},
+    async edit(id,f){await this.patch(id,{...f,updatedAt:Date.now()});await this.addLog(id,{id:nid(),t:Date.now(),by:S.me,kind:'edited',text:'Edited the complaint'})},
     subLog:(id,cb)=>sub('log',id,cb),
     async addLog(id,n){wr('pp-log-'+id,list('log',id).concat(n));fireL('log',id)},
-    async delLog(id,lid){wr('pp-log-'+id,list('log',id).filter(n=>n.id!==lid));fireL('log',id)},
     subShots:(id,cb)=>sub('shot',id,cb),
     async addShot(id,s){if(!wr('pp-shot-'+id,list('shot',id).concat(s)))throw{code:'quota_exceeded'};fireL('shot',id)},
     async delShot(id,sid){wr('pp-shot-'+id,list('shot',id).filter(n=>n.id!==sid));fireL('shot',id)},
@@ -549,10 +574,9 @@ function dbStore(db){
     exists:async id=>(await db.doc('tickets/'+id).get()).exists,
     set:(id,t)=>db.doc('tickets/'+id).set(strip(t)),
     patch:(id,f)=>db.doc('tickets/'+id).update(f),
-    del:id=>db.doc('tickets/'+id).delete(),
+    async edit(id,f){await this.patch(id,{...f,updatedAt:Date.now()});await this.addLog(id,{id:nid(),t:Date.now(),by:S.me,kind:'edited',text:'Edited the complaint'})},
     subLog:(id,cb)=>subC('tickets/'+id+'/log',cb),
     addLog:(id,n)=>db.doc('tickets/'+id+'/log/'+n.id).set(strip(n)),
-    delLog:(id,lid)=>db.doc('tickets/'+id+'/log/'+lid).delete(),
     subShots:(id,cb)=>subC('tickets/'+id+'/shots',cb),
     addShot:(id,s)=>db.doc('tickets/'+id+'/shots/'+s.id).set(strip(s)),
     delShot:(id,sid)=>db.doc('tickets/'+id+'/shots/'+sid).delete(),
@@ -564,7 +588,7 @@ function dbStore(db){
 let CODE='';try{CODE=localStorage.getItem('pp-code')||''}catch(e){}
 async function api(op,q={},body,path='/api/db'){
   const p=new URLSearchParams({op,...q});
-  const r=await fetch(path+'?'+p,{method:body?'POST':'GET',cache:'no-store',headers:{'Content-Type':'application/json','X-Access-Code':CODE},body:body?JSON.stringify(body):undefined});
+  const r=await fetch(path+'?'+p,{method:body?'POST':'GET',cache:'no-store',headers:{'Content-Type':'application/json','X-Access-Code':CODE,'X-User':encodeURIComponent(S.me)},body:body?JSON.stringify(body):undefined});
   let j=null;try{j=await r.json()}catch(e){}
   if(!r.ok){const e=new Error((j&&j.error)||'Request failed ('+r.status+')');e.code=(j&&j.code)||(r.status===401?'locked':r.status===404?'no_api':'');e.status=r.status;throw e}
   return j;
@@ -594,10 +618,13 @@ function apiStore(){
     exists:async id=>(await api('exists',{id})).exists,
     set:(id,t)=>post('set',{id,t},refresh),
     patch:(id,f)=>post('patch',{id,f},refresh),
-    del:id=>post('del',{id},refresh),
+    edit:(id,f)=>post('edit',{id,f,role:S.role},()=>{refresh();bump('log',id)}),
+    opened:id=>post('opened',{id}),
+    renamed:(from,role)=>post('renamed',{from,role}),
+    join:(name,which)=>post('join',{name,which},()=>pullTeam().catch(()=>{})),
+    activity:q=>api('activity',q),
     subLog:(id,cb)=>subList('log',id,cb),
     addLog:(id,n)=>post('addLog',{id,n},()=>bump('log',id)),
-    delLog:(id,lid)=>post('delLog',{id,lid},()=>bump('log',id)),
     subShots:(id,cb)=>subList('shots',id,cb),
     addShot:(id,s)=>post('addShot',{id,n:s},()=>bump('shots',id)),
     delShot:(id,sid)=>post('delShot',{id,sid},()=>bump('shots',id)),
@@ -605,30 +632,30 @@ function apiStore(){
   }
 }
 const apiAssets={max:1600,q:.82,prefix:'/api/img?id=',
-  upload:async b=>api('up',{},{data:await toData(b)},'/api/img'),
-  delete:id=>api('del',{},{id},'/api/img')};
+  upload:async b=>api('up',{},{data:await toData(b)},'/api/img')};
 function askCode(wrong){return new Promise(res=>{const d=$('codeDlg');$('eCode').textContent=wrong?'That code is not right. Try again.':'';$('codeIn').value='';
   $('codeForm').onsubmit=e=>{e.preventDefault();const v=$('codeIn').value.trim();if(!v){$('eCode').textContent='Enter the code';return}d.close();res(v)};
   d.addEventListener('cancel',e=>e.preventDefault(),{once:true});d.showModal();$('codeIn').focus()})}
 
 /* ---------- who am I ---------- */
 const ROLE={raise:'Raising team',support:'Support team'};
-function renderMe(){$('meName').textContent=S.me?S.me+(S.role?' · '+(S.role==='raise'?'Raising':'Support'):''):'set your name';$('dAs').textContent=S.me||'(no name yet)';document.documentElement.dataset.role=S.role||'support'}
+function renderMe(){$('meName').textContent=S.me?S.me+(S.role?' · '+(S.role==='raise'?'Raising':'Support'):''):'set your name';$('dAs').textContent=S.me||'(no name yet)';document.documentElement.dataset.role=S.role||'support';$('actBtn').hidden=!(isAdmin()&&S.store&&S.store.activity)}
+const isAdmin=()=>['akshay','rohit'].includes(S.me.trim().toLowerCase().split(' ')[0]);
 let afterName=null,pickRole='';
 function needName(then){if(S.me&&S.role)return then();afterName=then;openName()}
 function openName(){$('nameIn').value=S.me;pickRole=S.role;[...$('roleSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===pickRole));$('eNameIn').textContent='';$('eRole').textContent='';$('nameDlg').showModal();(S.me?$('roleSeg').querySelector('button'):$('nameIn')).focus()}
 $('roleSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;pickRole=b.dataset.v;[...$('roleSeg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));$('eRole').textContent=''};
-$('meBtn').onclick=openName;$('dAsChange').onclick=openName;
+$('meBtn').onclick=$('dAsChange').onclick=()=>{afterName=null;openName()};
 $('nameIn').oninput=()=>{$('eNameIn').textContent=''};
 $('nameForm').onsubmit=e=>{e.preventDefault();const v=canon($('nameIn').value);
   $('eNameIn').textContent=v?'':'Please type your name';$('eRole').textContent=pickRole?'':'Tap the team you work in';if(!v||!pickRole)return;
-  const roleChanged=pickRole!==S.role;S.me=v;S.role=pickRole;try{localStorage.setItem('pp-me',v);localStorage.setItem('pp-role',pickRole)}catch(x){}
-  ensureTeam(v,pickRole);
-  if(roleChanged){S.who=pickRole==='raise'?'raised':'all';S.view='todo';saveFilters()}
-  renderMe();$('nameDlg').close();renderFilters();renderAll();if(S.openId)openTicket(S.openId);if(afterName){const f=afterName;afterName=null;f()}};
+  const roleChanged=pickRole!==S.role,was=S.me;S.me=v;S.role=pickRole;try{localStorage.setItem('pp-me',v);localStorage.setItem('pp-role',pickRole)}catch(x){}
+  ensureTeam(v,pickRole);if((roleChanged||was!==v)&&S.store&&S.store.renamed)S.store.renamed(was,pickRole).catch(()=>{});
+  if(roleChanged){S.who='all';S.view='all'}
+  renderMe();{const f=afterName;$('nameDlg').close();afterName=f}renderFilters();renderAll();if(S.openId)openTicket(S.openId);if(afterName){const f=afterName;afterName=null;f()}};
 
 /* ---------- filters & tabs ---------- */
-const VIEWS=[['todo','To do'],['attention','Needs attention'],['open','New'],['working','Working on it'],['waiting','Waiting for customer'],['resolved','Resolved'],['all','All']];
+const VIEWS=[['all','All complaints'],['todo','To do'],['attention','Needs attention'],['open','New'],['working','Working on it'],['waiting','Waiting for customer'],['resolved','Resolved']];
 function inView(t,v){if(v==='all')return true;if(v==='todo')return t.status!=='resolved'||pingResolved(t);if(v==='attention')return !!flag(t);return t.status===v}
 function passes(t){
   if(S.who==='mine'&&t.assignee!==S.me)return false;
@@ -647,7 +674,7 @@ $('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.view=b
 function allNames(){const m=new Map();for(const n of[...S.team,...S.raisers,...S.tickets.flatMap(t=>[t.assignee,t.createdBy,t.resolvedBy])]){const v=String(n||'').trim();if(v&&!m.has(v.toLowerCase()))m.set(v.toLowerCase(),v)}return[...m.values()].sort((a,b)=>a.localeCompare(b))}
 function canon(n){n=String(n||'').trim().replace(/\s+/g,' ');if(!n)return'';const f=allNames().find(x=>x.toLowerCase()===n.toLowerCase());return f||n.replace(/\b\p{L}/gu,c=>c.toUpperCase())}
 const inList=(l,n)=>l.some(x=>x.toLowerCase()===String(n).toLowerCase());
-async function ensureTeam(n,which='support'){if(!n||!S.store||inList(S.team,n)||inList(S.raisers,n))return;const d={names:S.team.slice(),raisers:S.raisers.slice()};(which==='raise'?d.raisers:d.names).push(n);try{await S.store.setTeam(d)}catch(e){}}
+async function ensureTeam(n,which='support'){if(!n||!S.store||inList(S.team,n)||inList(S.raisers,n))return;try{if(S.store.join)return await S.store.join(n,which);const d={names:S.team.slice(),raisers:S.raisers.slice()};(which==='raise'?d.raisers:d.names).push(n);await S.store.setTeam(d)}catch(e){}}
 const supNames=()=>{const m=new Map();for(const n of[...S.team,...S.tickets.flatMap(t=>[t.assignee,t.resolvedBy])]){const v=String(n||'').trim();if(v&&!inList(S.raisers,v)&&!m.has(v.toLowerCase()))m.set(v.toLowerCase(),v)}return[...m.values()].sort((a,b)=>a.localeCompare(b))};
 function renderFilters(){
   const names=[...new Set([...S.team,...S.tickets.map(t=>t.assignee).filter(Boolean)])].sort();
@@ -697,7 +724,7 @@ function renderGreet(){
   const parts=[];
   if(S.role==='raise'){
     const mine=open.filter(t=>t.createdBy===S.me).length,done=S.tickets.filter(pingResolved).length;
-    parts.push(`you have <b>${mine}</b> open issue${mine===1?'':'s'} with support`);
+    parts.push(`<b>${open.length}</b> open on the desk`,`<b>${mine}</b> raised by you`);
     if(done)parts.push(`<b>${done}</b> just resolved, tell the customer${done>1?'s':''}`);
   }else{
     const att=open.filter(t=>flag(t)).length,mine=S.me?open.filter(t=>t.assignee===S.me).length:0,un=open.filter(t=>!t.assignee).length,nw=S.tickets.filter(pingNote).length;
@@ -709,21 +736,30 @@ function renderGreet(){
 function renderAll(){renderTabs();renderList();renderGreet();if(S.openId)fillDetail()}
 
 /* ---------- new complaint ---------- */
-const NF={type:'',channel:'',pri:'normal',files:[]};
+const NF={type:'',channel:'',pri:'normal',files:[],edit:null,snap:''};
 function segBtns(el,opts,val){el.innerHTML=opts.map(([v,l])=>`<button type="button" data-v="${esc(v)}" aria-pressed="${v===val}">${esc(l)}</button>`).join('')}
 function renderChan(){$('fChan').innerHTML=CHS.map(c=>`<button type="button" data-v="${esc(c)}" aria-pressed="${c===NF.channel}">${svg(IC[c],22)}${esc(c==='Website chat'?'Website':c)}</button>`).join('')}
 function setChan(c){NF.channel=c;renderChan();const d=CH[c]||CH.Other;$('fContactL').textContent=d.label;$('fContact').placeholder=d.ph;$('fContact').inputMode=d.kind==='phone'?'tel':d.kind==='email'?'email':'text';$('eChan').textContent='';showHist()}
 function renderPending(){$('fThumbs').innerHTML=NF.files.map((f,i)=>`<div class="th"><img src="${f.url}" alt="Screenshot ${i+1}"><button type="button" class="rm" data-rm="${i}" aria-label="Remove screenshot ${i+1}">×</button></div>`).join('')}
 function addPending(files){const ok=imgFiles(files);if(!ok.length){toast('Only images can be added');return}for(const f of ok.slice(0,10-NF.files.length))NF.files.push({file:f,url:URL.createObjectURL(f)});renderPending();if(ok.length+NF.files.length>10)toast('Up to 10 screenshots at a time')}
 function clearPending(){NF.files.forEach(f=>URL.revokeObjectURL(f.url));NF.files=[];renderPending()}
+const formVals=()=>JSON.stringify([NF.channel,NF.type,NF.pri,...['fName','fContact','fOrder','fConcern'].map(k=>$(k).value.trim())]);
+function formMode(id){NF.edit=id;const e=!!id;$('newTitle').textContent=e?'Edit '+id:'New complaint';for(const k of['fShotWrap','fAssignBox','fByBox'])$(k).hidden=e;$('fSave').textContent=e?'Save changes':'Save complaint'}
+function openEdit(t){
+  openNew();formMode(t.id);NF.type=t.type;NF.pri=t.priority||'normal';
+  segBtns($('fType'),[...new Set([...TYPES,t.type])].map(x=>[x,x]),t.type);segBtns($('fPri'),[['normal','Normal'],['urgent','Urgent']],NF.pri);
+  $('fBy').value=t.createdBy||S.me;$('fName').value=t.name;$('fContact').value=t.contact||'';$('fOrder').value=t.order||'';$('fConcern').value=t.concern;
+  setChan(t.channel);NF.snap=formVals();$('fName').focus();
+}
 function openNew(){
+  if(!(S.me&&S.role))return needName(openNew);
   $('newForm').reset();clearPending();Object.assign(NF,{type:'',pri:'normal'});
   segBtns($('fType'),TYPES.map(t=>[t,t]),'');segBtns($('fPri'),[['normal','Normal'],['urgent','Urgent']],'normal');
   $('fAssign').value='';
   let lc='';try{lc=localStorage.getItem('pp-lastChan')||''}catch(e){}
   $('fBy').value=S.me||'';['By','Chan','Contact','Name','Type','Concern'].forEach(k=>{$('e'+k).textContent=''});document.querySelectorAll('#newForm [aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));
   $('fHist').innerHTML='';$('fErrSum').innerHTML='';setChan(CH[lc]?lc:'');
-  $('fSave').disabled=false;$('fSave').textContent='Save complaint';
+  $('fSave').disabled=false;formMode(null);
   $('newDlg').showModal();(S.me?$('fChan').querySelector('button'):$('fBy')).focus();
 }
 $('newBtn').onclick=()=>openNew();
@@ -739,6 +775,7 @@ for(const ev of['dragover','dragenter'])$('fDrop').addEventListener(ev,e=>{e.pre
 $('fDrop').addEventListener('dragleave',()=>$('fDrop').classList.remove('over'));
 $('fDrop').addEventListener('drop',e=>{e.preventDefault();$('fDrop').classList.remove('over');addPending(e.dataTransfer.files)});
 function showHist(){
+  if(NF.edit){$('fHist').innerHTML='';return}
   const box=$('fHist');const k=NF.channel?ckey(NF.channel,$('fContact').value):'';const ord=$('fOrder').value.trim().replace(/^#/,'').toLowerCase();
   const prev=S.tickets.filter(t=>(k&&t.ckey===k)||(ord.length>=3&&String(t.order||'').replace(/^#/,'').toLowerCase()===ord)).sort((a,b)=>b.createdAt-a.createdAt);
   if(!prev.length){box.innerHTML='';return}
@@ -769,6 +806,14 @@ $('newForm').onsubmit=e=>{
   if(errs.length){$('fErrSum').innerHTML=`Please fix ${msgs.length===1?'this':'these '+msgs.length+' things'} before saving:<ul>${msgs.map(m=>'<li>'+esc(m)+'</li>').join('')}</ul>`;$('fErrSum').scrollIntoView({block:'start',behavior:'smooth'});const f=errs.find(Boolean);if(f)setTimeout(()=>f.focus({preventScroll:true}),350);return}
   $('fErrSum').innerHTML='';
   if(!online())return;
+  if(NF.edit){
+    if(formVals()===NF.snap){$('newDlg').close();toast('Nothing was changed');return}
+    const id=NF.edit;$('fSave').disabled=true;$('fSave').textContent='Saving…';
+    S.store.edit(id,{name,channel:ch,contact:normContact(ch,raw),ckey:ckey(ch,raw),order:$('fOrder').value.trim(),type:NF.type,priority:NF.pri,concern})
+      .then(()=>{$('fSave').disabled=false;$('newDlg').close();toast('Changes saved')})
+      .catch(x=>{fail(x);$('fSave').disabled=false;$('fSave').textContent='Save changes'});
+    return;
+  }
   (async()=>{
     const now=Date.now(),assignee=canon($('fAssign').value),contact=normContact(ch,raw),files=NF.files.map(f=>f.file);
     if(assignee&&!inList(supNames(),assignee)&&!await ask('Assign to '+assignee+'?',assignee+' is not in the support team yet. Check the spelling. If it is right, they will be added to the support team.','Yes, assign'))return $('fAssign').focus();
@@ -791,12 +836,15 @@ $('newForm').onsubmit=e=>{
 
 /* ---------- ticket detail ---------- */
 const cur=()=>S.tickets.find(t=>t.id===S.openId);
+const sameName=(a,b)=>!!a&&!!b&&String(a).trim().toLowerCase()===String(b).trim().toLowerCase();
+const canEdit=t=>sameName(S.me,t.createdBy)||sameName(S.me,t.enteredBy);
 function openTicket(id){
+  if(!(S.me&&S.role))return needName(()=>openTicket(id));
+  if((!$('drawer').open||S.openId!==id)&&S.store.opened)S.store.opened(id).catch(()=>{});
   if(S.unsubLog)S.unsubLog();if(S.unsubShots)S.unsubShots();S.logs=[];S.shots=[];S.openId=id;
   $('dNote').value=S.drafts[id]||'';$('eNote').textContent='';$('dResText').value=S.drafts[id+':r']||'';$('dResolveBox').hidden=!$('dResText').value;$('eRes').textContent='';$('eResBy').textContent='';if($('dResText').value)$('dResBy').value=S.me||'';
   {const t=S.tickets.find(x=>x.id===id);if(t){S.seen[S.me+'|'+id]=t.status==='resolved'?t.resolvedAt:t.updatedAt;saveSeen();setTimeout(()=>{renderTabs();renderList();renderGreet()})}}
   $('dQuick').innerHTML=(isSup()?QUICK:QUICKR).map(q=>`<button type="button">${esc(q)}</button>`).join('');
-  $('dDelete').hidden=!S.canDelete||!isSup();
   fillDetail();renderShots();
   S.unsubLog=S.store.subLog(id,l=>{S.logs=l;renderLog()});
   S.unsubShots=S.store.subShots(id,l=>{S.shots=l;renderShots();const t=cur();if(t&&t.shotCount!==l.length&&!busyShots)S.store.patch(id,{shotCount:l.length}).catch(()=>{})});
@@ -815,10 +863,11 @@ function contactActions(t){
   return out.join('');
 }
 function fillDetail(){
-  const t=cur();if(!t){if($('drawer').open){$('drawer').close();toast('That ticket was deleted')}return}
+  const t=cur();if(!t){if($('drawer').open){$('drawer').close();toast('That complaint could not be found')}return}
   $('dName').textContent=t.name;$('dAv').innerHTML=avCh(t,'lg').replace(/^<span class="avw">|<\/span>$/g,'');
   $('dSub').textContent=t.id+' · via '+t.channel+' · logged '+fmt(t.createdAt)+(t.createdBy?' by '+t.createdBy:'');
   $('dContact').innerHTML=contactActions(t);
+  $('dEdit').hidden=!canEdit(t);$('dEditNote').textContent=canEdit(t)?'':'Only '+(t.createdBy||'the person who logged it')+' can edit this complaint';
   $('dStatus').setAttribute('aria-disabled',String(!isSup()));$('dStatusNote').hidden=isSup();
   $('dStatus').innerHTML=Object.entries(ST).map(([k,l])=>`<button type="button" class="s-${k}" data-s="${k}" aria-pressed="${t.status===k}">${l}</button>`).join('');
   $('dResolution').innerHTML=t.status==='resolved'&&t.resolution?`<div class="sec"><h3>Resolution</h3><div class="resol">${esc(t.resolution)}<small>Resolved by <b>${esc(t.resolvedBy||'—')}</b> · ${esc(fmt(t.resolvedAt))}</small></div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn" id="dReopen">Not solved? Reopen</button><span style="font-size:13px;color:var(--mute)">Write the reason in "Add an update" first</span></div></div>`:'';
@@ -828,7 +877,7 @@ function fillDetail(){
   $('dConcern').textContent=t.concern;
   $('dPriV').innerHTML=(t.priority==='urgent'?'<span class="urg">URGENT</span>':'Normal')+` <button type="button" class="btn mini" id="dPri">${t.priority==='urgent'?'Make normal':'Make urgent'}</button>`;
   $('dBy').textContent=t.createdBy||'—';$('dType').textContent=t.type;$('dBrand').textContent=t.brand;$('dOrder').textContent=t.order||'Not given';
-  const fl=flag(t);$('dUpd').innerHTML=esc(rel(t.updatedAt))+(fl?` <span class="flag">· ${esc(fl)}</span>`:'');
+  const fl=flag(t);$('dUpd').innerHTML=esc(rel(t.updatedAt))+(t.editedAt?` <span style="color:var(--mute);font-weight:400">· edited ${esc(rel(t.editedAt))}</span>`:'')+(fl?` <span class="flag">· ${esc(fl)}</span>`:'');
   const prev=t.ckey?S.tickets.filter(x=>x.ckey===t.ckey&&x.id!==t.id).sort((a,b)=>b.createdAt-a.createdAt):[];
   $('dHist').innerHTML=prev.length?`<div class="hist"><b>Other complaints from this customer (${prev.length})</b><div class="hlist">${prev.map(x=>`<button type="button" data-open="${esc(x.id)}"><span class="pill s-${esc(x.status)}">${esc(ST[x.status])}</span><b>${esc(x.id)}</b> ${esc(x.type)} · ${esc(rel(x.createdAt))}</button>`).join('')}</div></div>`:'';
 }
@@ -852,19 +901,19 @@ $('dShots').onclick=e=>{const o=e.target.closest('[data-i]');if(o)return openLb(
 $('dAddShot').onclick=()=>$('dFiles').click();
 $('dFiles').onchange=e=>{addShots(e.target.files);e.target.value=''};
 document.addEventListener('paste',e=>{const files=imgFiles(e.clipboardData&&e.clipboardData.files);if(!files.length)return;
-  if($('newDlg').open){e.preventDefault();addPending(files)}else if($('drawer').open&&!$('lb').open){e.preventDefault();addShots(files)}});
+  if($('newDlg').open){e.preventDefault();if(!NF.edit)addPending(files)}else if($('drawer').open&&!$('lb').open&&!$('actDlg').open){e.preventDefault();addShots(files)}});
 
 let lbI=0;
 const lbList=()=>S.shots.slice().sort((a,b)=>a.t-b.t).filter(s=>safeSrc(s));
-function openLb(i){const l=lbList();if(!l.length)return;lbI=(i+l.length)%l.length;const s=l[lbI];$('lbImg').src=safeSrc(s);$('lbCap').textContent=`${lbI+1} of ${l.length} · added by ${s.by||'someone'}, ${fmt(s.t)}`;$('lbPrev').disabled=$('lbNext').disabled=l.length<2;if(!$('lb').open)$('lb').showModal()}
+function openLb(i){const l=lbList();if(!l.length)return;lbI=(i+l.length)%l.length;const s=l[lbI];$('lbImg').src=safeSrc(s);$('lbCap').textContent=`${lbI+1} of ${l.length} · added by ${s.by||'someone'}, ${fmt(s.t)}`;$('lbDel').hidden=!(sameName(s.by,S.me)||(cur()&&canEdit(cur())));$('lbPrev').disabled=$('lbNext').disabled=l.length<2;if(!$('lb').open)$('lb').showModal()}
 $('lbPrev').onclick=()=>openLb(lbI-1);$('lbNext').onclick=()=>openLb(lbI+1);
 $('lb').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')openLb(lbI-1);if(e.key==='ArrowRight')openLb(lbI+1)});
 $('lbDel').onclick=async()=>{const s=lbList()[lbI],id=S.openId;if(!s)return;$('lb').close();if(!await ask('Remove this screenshot?','It will be removed from the ticket for everyone.','Yes, remove'))return;if(!online())return;
-  try{await S.store.delShot(id,s.id);if(s.asset&&S.assets)S.assets.delete(s.asset).catch(()=>{});const now=Date.now();await S.store.patch(id,{shotCount:Math.max(0,S.shots.length),updatedAt:now});await S.store.addLog(id,{id:nid(),t:now,by:S.me||'Someone',kind:'status',text:'Removed a screenshot'});toast('Screenshot removed')}catch(x){fail(x)}};
+  try{await S.store.delShot(id,s.id);const now=Date.now();await S.store.patch(id,{shotCount:Math.max(0,S.shots.length),updatedAt:now});await S.store.addLog(id,{id:nid(),t:now,by:S.me||'Someone',kind:'status',text:'Removed a screenshot'});toast('Screenshot removed')}catch(x){fail(x)}};
 
 function renderLog(){
   const l=S.logs.slice().sort((a,b)=>b.t-a.t);
-  $('dLog').innerHTML=l.length?l.map(n=>`<li class="k-${esc(n.kind)}">${av(n.by||'?','sm')}<div><div class="who"><b>${esc(n.by||'Someone')}</b> · ${esc(fmt(n.t))}</div><div class="${n.kind==='note'||n.kind==='resolved'?'txt':'sys'}">${esc(n.text)}</div></div></li>`).join(''):'<li><span></span><div class="sys">No history yet</div></li>';
+  $('dLog').innerHTML=l.length?l.map(n=>`<li class="k-${esc(n.kind)}">${av(n.by||'?','sm')}<div><div class="who"><b>${esc(n.by||'Someone')}</b>${n.via?' · entered by '+esc(n.via):''} · ${esc(fmt(n.t))}</div><div class="${['note','resolved','edited'].includes(n.kind)?'txt':'sys'}">${esc(n.text)}</div></div></li>`).join(''):'<li><span></span><div class="sys">No history yet</div></li>';
 }
 $('dContact').onclick=async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);toast('Copied')}catch(x){toast('Copy blocked, select the text and copy it')}};
 $('dHist').onclick=e=>{const b=e.target.closest('[data-open]');if(b)openTicket(b.dataset.open)};
@@ -877,7 +926,7 @@ async function change(fields,logText,kind,undoable,actor){
     await S.store.patch(id,{...fields,updatedAt:n.t,lastNote:kind==='note'||kind==='resolved'?logText:(t.lastNote||''),lastBy:n.by,lastRole:S.role||'support'});
     S.seen[S.me+'|'+id]=fields.resolvedAt||n.t;saveSeen();
     await S.store.addLog(id,n);
-    ok=true;toast(logText.length>60?'Saved':logText,undoable?async()=>{try{await S.store.patch(id,before);await S.store.delLog(id,n.id);toast('Undone')}catch(x){fail(x)}}:null);
+    ok=true;toast(logText.length>60?'Saved':logText,undoable?async()=>{try{await S.store.patch(id,before);await S.store.addLog(id,{id:nid(),t:Date.now(),by:S.me,kind:'status',text:'Undid: '+logText});toast('Undone')}catch(x){fail(x)}}:null);
   }catch(x){fail(x)}
   return ok;
 }
@@ -921,9 +970,7 @@ function ask(title,body,yes,word){return new Promise(res=>{$('cTitle').textConte
   $('cYes').className='btn '+(word||/delete|discard|remove/i.test(yes)?'dangerfill':'pri');$('cTypeWrap').hidden=!word;$('cType').value='';$('cYes').disabled=!!word;
   if(word){$('cTypeL').textContent='Type '+word+' to confirm';$('cType').oninput=()=>{$('cYes').disabled=$('cType').value.trim().toUpperCase()!==word};$('cType').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!$('cYes').disabled)$('cYes').click()}}}
   const done=v=>{d.onclose=null;d.close();res(v)};$('cYes').onclick=()=>done(true);$('cNo').onclick=()=>done(false);d.onclose=()=>res(false);d.showModal();(word?$('cType'):$('cNo')).focus()})}
-$('dDelete').onclick=async()=>{const t=cur();if(!t)return;
-  if(!await ask('Delete this complaint?',`Delete ${t.id} (${t.name})? Its history and screenshots go too. This cannot be undone. Usually you should mark it Resolved instead.`,'Delete forever','DELETE'))return;if(!online())return;
-  {const id=t.id;try{for(const n of S.logs)await S.store.delLog(id,n.id);for(const s of S.shots){await S.store.delShot(id,s.id);if(s.asset&&S.assets)S.assets.delete(s.asset).catch(()=>{})}await S.store.del(id);$('drawer').close();toast('Deleted '+id)}catch(x){fail(x)}}};
+$('dEdit').onclick=()=>{const t=cur();if(t&&canEdit(t))openEdit(t)};
 
 /* ---------- team ---------- */
 function renderTeam(){
@@ -940,14 +987,45 @@ $('teamDlg').onclick=async e=>{const b=e.target.closest('[data-rm]');if(!b)retur
   if(!await ask('Remove '+nm+'?','They will no longer be suggested. Complaints already linked to them stay as they are.','Yes, remove'))return;
   const d={names:S.team.filter(n=>!(k==='names'&&n===nm)),raisers:S.raisers.filter(n=>!(k==='raisers'&&n===nm))};try{await S.store.setTeam(d)}catch(x){fail(x)}};
 
+/* ---------- activity log (Akshay and Rohit) ---------- */
+const ACT={rows:[],more:false,n:0};
+const dayOf=ms=>new Date(ms).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+function renderAct(){
+  let day='';
+  $('actList').innerHTML=ACT.rows.length?ACT.rows.map(r=>{
+    const d=dayOf(r.t),h=d!==day?`<li class="day">${esc(d)}</li>`:'';day=d;
+    const verb={opened:'opened',created:'logged',edited:'edited',resolved:'resolved',note:'added an update on',assign:'changed who is on',status:'updated'}[r.kind];
+    const has=S.tickets.some(t=>t.id===r.ticket_id);
+    const on=r.ticket_id?` ${verb||'updated'} ${has?`<button type="button" class="lk" data-open="${esc(r.ticket_id)}">${esc(r.ticket_id)}</button>`:esc(r.ticket_id)}${r.customer?' ('+esc(r.customer)+')':''}`:r.kind==='team'?' changed the team list':' signed in';
+    const txt=r.kind==='opened'?'':r.text.replace(/^Edited the complaint\n/,'');
+    return h+`<li>${av(r.who||'?','sm')}<div><div><b>${esc(r.who||'Someone')}</b>${on}${r.via?' · entered by '+esc(r.via):''}</div>${txt?`<div class="txt">${esc(txt)}</div>`:''}</div><time>${esc(new Date(r.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}))}</time></li>`}).join('')
+    :'<li class="day">Nothing found</li>';
+  $('actMore').hidden=!ACT.more;
+}
+function actPeople(extra){const v=$('actWho').value,m=new Map();for(const n of[...allNames(),...extra])if(!m.has(n.toLowerCase()))m.set(n.toLowerCase(),n);
+  $('actWho').innerHTML='<option value="">Everyone</option>'+[...m.values()].sort((a,b)=>a.localeCompare(b)).map(n=>`<option value="${esc(n)}"${n===v?' selected':''}>${esc(n)}</option>`).join('')}
+async function loadAct(older){
+  const n=++ACT.n,last=older&&ACT.rows[ACT.rows.length-1];
+  if(!older)$('actList').innerHTML='<li class="day">Loading…</li>';
+  $('actMore').disabled=true;
+  try{const r=await S.store.activity({who:$('actWho').value,q:$('actQ').value.trim(),...(last?{bt:last.t,bid:last.id}:{})});if(n!==ACT.n)return;
+    ACT.rows=older?ACT.rows.concat(r.rows):r.rows;ACT.more=r.more;if(!older)actPeople(r.people);renderAct()}
+  catch(x){if(n!==ACT.n)return;if(!older)$('actList').innerHTML='<li class="day">Could not load the log. Tap Refresh to try again.</li>';if(x.code==='not_admin')fail(x)}
+  finally{$('actMore').disabled=false}
+}
+$('actBtn').onclick=()=>{$('actQ').value='';$('actWho').value='';actPeople([]);$('actDlg').showModal();loadAct()};
+$('actRef').onclick=()=>loadAct();$('actMore').onclick=()=>loadAct(true);$('actWho').onchange=()=>loadAct();
+let actT;$('actQ').oninput=()=>{clearTimeout(actT);actT=setTimeout(()=>loadAct(),300)};
+$('actList').onclick=e=>{const b=e.target.closest('[data-open]');if(b){$('actDlg').close();openTicket(b.dataset.open)}};
+
 document.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return;
   if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return;
   if(e.key==='n'||e.key==='N'){e.preventDefault();if(!$('newBtn').disabled)openNew()}
   else if(e.key==='/'){e.preventDefault();$('q').focus()}
 });
-const newDirty=()=>!!($('fConcern').value.trim()||$('fName').value.trim()||$('fContact').value.trim()||NF.files.length);
-async function closeNew(){if(newDirty()&&!await ask('Discard this complaint?','You have typed details that are not saved yet. If you close now, they will be lost.','Yes, discard'))return;$('newDlg').close()}
+const newDirty=()=>NF.edit?formVals()!==NF.snap:!!($('fConcern').value.trim()||$('fName').value.trim()||$('fContact').value.trim()||NF.files.length);
+async function closeNew(){if(newDirty()&&!await ask(NF.edit?'Discard your changes?':'Discard this complaint?','You have typed details that are not saved yet. If you close now, they will be lost.','Yes, discard'))return;$('newDlg').close()}
 $('newDlg').addEventListener('cancel',e=>{e.preventDefault();closeNew()});
 const drawerDirty=()=>!!($('dNote').value.trim()||(!$('dResolveBox').hidden&&$('dResText').value.trim()));
 async function closeDrawer(){if(drawerDirty()&&!await ask('Discard what you typed?','Your update is not saved yet. Go back and tap the save button to keep it.','Yes, discard'))return;if(S.openId){delete S.drafts[S.openId];delete S.drafts[S.openId+':r']}$('dNote').value='';$('dResText').value='';$('dResolveBox').hidden=true;$('drawer').close()}
@@ -957,7 +1035,7 @@ addEventListener('beforeunload',e=>{if(($('newDlg').open&&newDirty())||($('drawe
 
 /* ---------- start ---------- */
 function start(store,note,sample){
-  S.store=store;
+  S.store=store;renderMe();
   if(note){$('noticeTxt').textContent=note;$('notice').hidden=false}
   const timer=setTimeout(()=>{if(!S.loaded){const m=$('loadMsg');if(m)m.textContent='Still connecting… complaints will appear as soon as the connection is back.'}},10000);
   store.subTickets((rows,meta)=>{
@@ -981,7 +1059,6 @@ if(window.claude&&window.claude.use){
     if(user){
       try{if(!S.me){const p=await user.me();if(p&&p.name){S.me=p.name;try{localStorage.setItem('pp-me',p.name)}catch(e){}renderMe();renderFilters();renderGreet()}}}catch(e){}
       try{const w=await user.can('data.write');if(w===false){$('newBtn').disabled=true;$('noticeTxt').textContent='You have view-only access. Ask the owner to make you a Contributor to log complaints.';$('notice').hidden=false}}catch(e){}
-      try{S.canDelete=!!(await user.canEdit())}catch(e){}
     }
   })();
 }else{
@@ -991,12 +1068,12 @@ if(window.claude&&window.claude.use){
       try{await api('ping');break}
       catch(e){
         if(e.code==='locked'){CODE=await askCode(wrong&&CODE);wrong=true;try{localStorage.setItem('pp-code',CODE)}catch(x){}continue}
-        if(e.code==='no_db')return start(localStore(),'The database is not connected yet, so complaints are only saved in this browser. Connect Neon in Vercel and redeploy.',true);
+        if(e.code==='no_db'){$('noticeTxt').textContent='The database is not connected, so nothing can be saved. Check Neon in Vercel.';$('notice').hidden=false;await new Promise(r=>setTimeout(r,10000));continue}
         if(e.code==='no_api'||location.protocol==='file:')return start(localStore(),'Preview mode: entries are saved only in this browser. On the live site, both teams share them.',true);
-        return start(localStore(),'Could not reach the server, so complaints are only saved in this browser for now. Reload to try again.',true);
+        $('noticeTxt').textContent='Could not reach the server. Trying again…';$('notice').hidden=false;await new Promise(r=>setTimeout(r,4000));
       }
     }
-    S.assets=apiAssets;start(apiStore());
+    $('notice').hidden=true;S.assets=apiAssets;start(apiStore());
     if(!(S.me&&S.role)&&!document.querySelector('dialog[open]'))setTimeout(openName,100);
   })();
 }

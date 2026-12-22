@@ -18,4 +18,11 @@
 ## How data flows
 - Every screen refreshes every 4 seconds, so both teams see new complaints, updates and resolutions without reloading.
 - Screenshots are resized to 1600px JPG before upload (Neon free plan has 0.5 GB).
-- If the database is not connected, the page says so and saves only in that browser.
+- If the server or database cannot be reached, the page says so and keeps trying. Nothing is saved privately in one browser.
+
+## Rules
+- Nothing is ever deleted. There is no delete button and the server has no delete query. A removed screenshot is only hidden.
+- Everyone sees every complaint. Filters reset to "Everyone" on each visit.
+- Only the person who logged a complaint can edit its details (checked on the server). Status, assignee, priority and updates work as before.
+- Activity log: visible to first names listed in `ADMINS` in `lib/db.js` (and `isAdmin` in `index.html`). Shows who opened, logged, edited, updated and resolved what.
+- Names are picked, not password protected. Name changes on a device are logged.

@@ -23,11 +23,8 @@ export default async function handler(req, res) {
     if (!allowed(req)) return res.status(401).json({ error: 'Access code needed', code: 'locked' });
     const b = req.body || {};
 
-    if (req.query.op === 'del') {
-      const id = String(b.id || '');
-      if (ID.test(id)) await sql`DELETE FROM pp_images WHERE id = ${id}`;
-      return res.json({ ok: true });
-    }
+    // Screenshots are kept for good. Pages opened before this change may still ask, so answer without deleting.
+    if (req.query.op === 'del') return res.json({ ok: true, kept: true });
 
     const m = /^data:(image\/[a-z]+);base64,([A-Za-z0-9+/=]+)$/.exec(String(b.data || ''));
     if (!m || !TYPES.includes(m[1])) return res.status(415).json({ error: 'Only JPG, PNG or WebP images are allowed', code: 'unsupported_type' });
