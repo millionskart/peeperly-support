@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { sql, init, allowed, fail, userOf, same, isAdmin } from '../lib/db.js';
+import { sql, init, allowed, tooMany, fail, userOf, same, isAdmin } from '../lib/db.js';
 
 const ID = /^[A-Za-z0-9_-]{1,40}$/;
 const okId = (v) => typeof v === 'string' && ID.test(v);
@@ -17,7 +17,7 @@ const event = (who, kind, ticket, text) =>
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  if (!allowed(req)) return res.status(401).json({ error: 'Access code needed', code: 'locked' });
+  if (!allowed(req)) return tooMany(req) ? res.status(429).json({ error: 'Too many wrong codes. Try again in an hour.', code: 'slow' }) : res.status(401).json({ error: 'Access code needed', code: 'locked' });
   try {
     await init();
     const op = String(req.query.op || '');
@@ -130,7 +130,7 @@ export default async function handler(req, res) {
       const rows = await sql`SELECT data FROM pp_tickets WHERE id = ${b.id}`;
       if (!rows.length) return res.status(404).json({ error: 'Ticket not found' });
       const old = rows[0].data;
-      if (!same(me, old.createdBy) && !same(me, old.enteredBy)) return res.status(403).json({ error: 'Only the person who logged this complaint can edit it', code: 'not_owner' });
+      if (old.source === 'customer' || (!same(me, old.createdBy) && !same(me, old.enteredBy))) return res.status(403).json({ error: 'Only the person who logged this complaint can edit it', code: 'not_owner' });
       const f = {};
       const lines = [];
       for (const [k, label] of Object.entries(EDITABLE)) {

@@ -5,12 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>No customer left on read · Peeperly</title>
 <meta name="claude:search" content="A shared customer complaint tracker for a phone case brand support team, in a clean black and white style. Log each customer issue with where they reached out (Instagram, WhatsApp, call, email) and screenshots, assign it, post updates, and mark it resolved with a resolution note. Works like a helpdesk or ticketing board with status counters, cards and a detail panel with a timeline.">
+<meta name="robots" content="noindex">
+<meta name="description" content="Peeperly customer support. Raise a concern about your order, or sign in as the Peeperly team.">
+<link rel="preload" href="/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/cormorant-italic.woff2" as="font" type="font/woff2" crossorigin>
+<script>/* Every fresh visit starts at the first window. Reloading the same tab keeps the team inside the desk. */
+try{if(sessionStorage.getItem('pp-in')&&localStorage.getItem('pp-code'))document.documentElement.classList.add('inside')}catch(e){}</script>
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1d1d1f,#f5f5f7);
 --mute:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#d2d2d7,#38383a);--soft:light-dark(#f5f5f7,#2c2c2e);--track:light-dark(#e8e8ed,#2c2c2e);
 --pri:light-dark(#1d1d1f,#f5f5f7);--priInk:light-dark(#fff,#000);
---open:var(--ink);--work:var(--ink);--wait:var(--ink);--done:var(--ink);--warn:light-dark(#d70015,#ff6961);
+--dOpen:light-dark(#e5222f,#ff5a52);--dWork:light-dark(#f08300,#ff9f0a);--dDone:light-dark(#1f9d47,#32d15c);--open:light-dark(#ad0f1b,#ff8f88);--work:light-dark(#8a4a00,#ffb95c);--done:light-dark(#11692b,#5fdc82);--warn:light-dark(#d70015,#ff6961);
 --r:18px;--f:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;
 --sh:0 1px 2px rgb(0 0 0/.04);--sh2:0 2px 6px rgb(0 0 0/.04),0 18px 40px -14px rgb(0 0 0/.18)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -50,11 +56,12 @@ header h1{font-size:clamp(36px,5.4vw,56px);letter-spacing:-.035em;font-weight:70
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:none;scroll-snap-align:start;text-align:left;background:var(--soft);border:0;color:var(--ink);border-radius:16px;padding:12px 18px;min-width:116px}
 .tab b{display:block;font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-.03em}
-.tab span{font-size:13px;color:var(--mute);font-weight:500;white-space:nowrap}
+.tab span{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mute);font-weight:500;white-space:nowrap}
 .tab:hover{background:var(--track)}
 .tab[aria-pressed=true]{background:var(--pri);color:var(--priInk)}
 .tab[aria-pressed=true] span{color:inherit;opacity:.75}
-.tab.alert:not([aria-pressed=true]) b{color:var(--warn)}
+.tab.alert:not([aria-pressed=true]) b{color:var(--open)}
+.statusbar .dot{display:block;margin:0 auto 5px}
 
 /* toolbar */
 .toolbar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
@@ -63,7 +70,10 @@ header h1{font-size:clamp(36px,5.4vw,56px);letter-spacing:-.035em;font-weight:70
 .search svg{position:absolute;left:16px;top:50%;translate:0 -50%;color:var(--mute);pointer-events:none}
 .tools input,.tools select{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 16px;font-size:16px;width:100%}
 .tools input{padding-left:44px}
-.tools select{flex:1 1 150px;max-width:220px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236e6e73' stroke-width='1.8'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;padding-right:40px}
+.tools select,.tools input[type=date]{flex:1 1 150px;max-width:190px}
+@media(max-width:640px){.tools select,.tools input[type=date]{max-width:none;flex-basis:140px}}
+.tools input[type=date]{padding-left:16px}
+.tools select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236e6e73' stroke-width='1.8'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;padding-right:40px}
 .tools input:focus,.tools select:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--ink) 12%,transparent)}
 
 .notice{background:var(--card);border:1px solid var(--line);color:var(--mute);font-size:14px;padding:12px 18px;border-radius:14px;margin:20px 0 0;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
@@ -106,12 +116,33 @@ header h1{font-size:clamp(36px,5.4vw,56px);letter-spacing:-.035em;font-weight:70
 .m2{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);gap:8px;margin-block-start:14px}
 .m2 b{color:var(--ink);font-weight:600}
 .pill{display:inline-flex;align-items:center;gap:6px;border-radius:980px;padding:3px 10px;font-size:12.5px;font-weight:600;background:var(--soft);color:var(--ink);white-space:nowrap}
-.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-sizing:border-box}
-.pill.s-open{background:var(--pri);color:var(--priInk)}
-.pill.s-working::before{background:var(--mute)}
-.pill.s-waiting::before{background:transparent;border:1.5px solid currentColor}
-.pill.s-resolved{color:var(--mute)}
-.pill.s-resolved::before{content:"✓";width:auto;height:auto;background:none;font-size:11px;line-height:1}
+.pill::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;box-sizing:border-box}
+.pill.s-open{color:var(--open);background:color-mix(in srgb,var(--dOpen) 13%,var(--card))}
+.pill.s-working,.pill.s-waiting{color:var(--work);background:color-mix(in srgb,var(--dWork) 15%,var(--card))}
+.pill.s-resolved{color:var(--done);background:color-mix(in srgb,var(--dDone) 14%,var(--card))}
+.dot{display:inline-block;flex:none;width:10px;height:10px;border-radius:50%;box-sizing:border-box}
+.pill.s-open::before,.dot.s-open{background:var(--dOpen)}
+.pill.s-working::before,.dot.s-working{background:var(--dWork)}
+.pill.s-waiting::before,.dot.s-waiting{background:transparent;border:2.5px solid var(--dWork)}
+.pill.s-resolved::before,.dot.s-resolved{background:var(--dDone)}
+.tk-st{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.tk-st .pill{font-size:14px;padding:5px 12px 5px 10px}.tk-st .pill::before{width:12px;height:12px}
+.due{margin-left:auto;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.due.d1{color:var(--work)}.due.d2{color:var(--open)}.due.ok{color:var(--done)}
+.when{margin-top:auto;padding-top:14px;font-size:13px;color:var(--mute)}
+.when>div{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:4px}
+.when b{color:var(--ink);font-weight:600}
+.day{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;font-size:22px;margin:14px 0 -2px}
+.day:first-child{margin-top:0}
+.day span{font-size:14px;font-weight:500;color:var(--mute);letter-spacing:0}
+.also{grid-column:1/-1;justify-self:center}
+#alerts:empty{display:none}
+#alerts{display:grid;gap:10px;margin-top:20px}
+.al{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-radius:14px;padding:12px 12px 12px 18px;font-size:15px;font-weight:500}
+.al span:nth-child(2){flex:1 1 200px}
+.al.bad{color:var(--open);background:color-mix(in srgb,var(--dOpen) 11%,var(--card))}
+.al.good{color:var(--done);background:color-mix(in srgb,var(--dDone) 12%,var(--card))}
+.al .btn{color:var(--ink)}
 .flag{color:var(--warn);font-weight:600}
 .urg{background:var(--ink);color:var(--card);border-radius:980px;padding:3px 9px;font-size:11px;font-weight:700;letter-spacing:.04em}
 .chip{background:var(--soft);border-radius:980px;padding:3px 10px;color:var(--ink);font-weight:500;font-size:12.5px;display:inline-flex;align-items:center;gap:5px}
@@ -252,6 +283,20 @@ textarea.in{min-height:120px;resize:vertical;line-height:1.47}
 .team-list li{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:980px;padding:5px}
 .team-list li>span:not(.av){flex:1;font-weight:500}
 #fHist:empty{display:none}
+#repDlg{width:min(860px,calc(100% - 24px))}
+.rtop{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.rtop .in{width:auto;min-height:44px;padding:0 14px;font-size:15px}
+.rsum{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border-radius:16px;overflow:hidden;margin:0 0 24px}
+.rsum div{background:var(--soft);padding:14px 16px}
+.rsum dt{font-size:13px;color:var(--mute)}.rsum dd{margin:2px 0 0;font-size:24px;font-weight:600;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+@media(max-width:640px){#repDlg,#actDlg{width:100%;height:100%}}
+@media(max-width:720px){.rsum{grid-template-columns:1fr 1fr}.rsum div:last-child{grid-column:1/-1}}
+.rep{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.rep th{font-size:13px;font-weight:600;color:var(--mute);text-align:right;padding:0 0 10px 12px;vertical-align:bottom}
+.rep td{border-top:1px solid var(--line);padding:12px 0 12px 12px;text-align:right;white-space:nowrap}
+.rep th:first-child,.rep td:first-child{text-align:left;padding-left:0;white-space:normal}
+.rep td:first-child>span{display:flex;align-items:center;gap:10px;font-weight:600}
+@media(max-width:560px){.rep,.rep tbody{display:block}.rep thead{display:none}.rep tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;border-top:1px solid var(--line);padding:14px 0}.rep td{border:0;padding:0;display:flex;justify-content:space-between;gap:8px}.rep td:first-child{grid-column:1/-1;margin-bottom:6px}.rep td[data-l]::before{content:attr(data-l);color:var(--mute);font-size:13px}.rep td:last-child{grid-column:1/-1}}
 #actDlg{width:min(860px,calc(100% - 24px));height:calc(100% - 24px)}
 #actDlg[open]{display:flex;flex-direction:column}
 #actDlg .dlg-b{flex:1;overflow:auto}
@@ -270,9 +315,62 @@ textarea.in{min-height:120px;resize:vertical;line-height:1.47}
  .tk,.tab,.btn,.chan button,.seg button{transition:box-shadow .25s ease,translate .25s ease,background-color .15s,border-color .15s,opacity .15s}
  dialog[open]{animation:pop .25s cubic-bezier(.2,.8,.2,1)}#drawer[open]{animation:slide .32s cubic-bezier(.2,.8,.2,1)}
  @keyframes pop{from{opacity:0;scale:.97}}@keyframes slide{from{translate:48px 0;opacity:.3}}}
+
+/* first window */
+@font-face{font-family:Jakarta;src:url(/fonts/jakarta.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Cormorant;src:url(/fonts/cormorant-italic.woff2) format("woff2");font-weight:300 700;font-style:italic;font-display:swap}
+html:not(.inside){background:#43182f}
+html:not(.inside) :is(body>header,.toolbar,main,#offline){display:none}
+html.inside #gate{display:none}
+#gate{color-scheme:light;min-height:100vh;min-height:100dvh;background:#43182f;color:#fff;font:500 16px/1.55 Jakarta,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:0;display:flex;flex-direction:column;padding:20px 20px 28px;overflow:clip}
+#gate :focus-visible{outline:3px solid #f5cfd8;outline-offset:5px}
+#gate .glogo{display:block;height:46px;width:auto;align-self:flex-start;filter:invert(1) contrast(1.3);mix-blend-mode:screen}
+#gate .glogoT{font-weight:700;letter-spacing:.16em;font-size:17px;line-height:46px}
+.gw{flex:1;display:grid;align-content:center;gap:28px;max-width:1180px;width:100%;margin:0 auto}
+#gate h1{font:italic 600 clamp(46px,13vw,60px)/.98 Cormorant,"Times New Roman",serif;letter-spacing:-.015em;text-wrap:balance}
+.gt p{margin:14px 0 0;color:#f3dfe6;max-width:38ch}
+.cases{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:400px;width:100%;margin:0 auto;padding:4px 4px 10px}
+.case{position:relative;aspect-ratio:9/16.4;border:0;border-radius:34px;padding:0 20px 22px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;text-decoration:none;font:inherit;cursor:pointer;--edge:#eab2c0;box-shadow:inset 0 0 0 6px var(--edge),0 34px 50px -26px rgb(0 0 0/.6)}
+.case::before{content:"";position:absolute;left:-4px;top:27%;width:4px;height:9%;border-radius:4px 0 0 4px;background:var(--edge);box-shadow:0 calc(100% + 34px) 0 var(--edge)}
+.case::after{content:"";position:absolute;right:-4px;top:33%;width:4px;height:14%;border-radius:0 4px 4px 0;background:var(--edge)}
+.case.cus{color:#43182f;background:repeating-linear-gradient(90deg,#fbe6eb 0 14px,#f5cfd8 14px 28px);rotate:-2.5deg}
+.case.team{color:#fff;background:#1d0a15;--edge:#6b3a53;rotate:2.5deg}
+.cam{position:absolute;top:18px;left:18px;font-size:clamp(13px,4vw,17px);width:5em;height:5em;border-radius:1.5em;background:
+ radial-gradient(circle at 1.5em 1.5em,#5d6f95 0 .22em,#0c0911 .28em .8em,#cfd2da .86em 1em,transparent 1.06em),
+ radial-gradient(circle at 1.5em 3.5em,#5d6f95 0 .22em,#0c0911 .28em .8em,#cfd2da .86em 1em,transparent 1.06em),
+ radial-gradient(circle at 3.5em 2.5em,#5d6f95 0 .22em,#0c0911 .28em .8em,#cfd2da .86em 1em,transparent 1.06em),
+ radial-gradient(circle at 3.6em .95em,#fff8e2 0 .2em,transparent .26em),#a9adb8;box-shadow:0 0 0 4px var(--edge)}
+.case b{font-size:clamp(20px,5.6vw,26px);line-height:1.15;font-weight:800;letter-spacing:-.02em}
+.case small{font-size:14.5px;line-height:1.4;font-weight:600;margin-top:6px}
+.case svg{margin-top:12px}
+.case[aria-busy=true]{cursor:progress}
+.case[aria-busy=true] svg{opacity:.35}
+#gForm{background:#2c0d1e;border-radius:28px;padding:28px 24px;max-width:420px;width:100%;margin:0 auto;display:grid;gap:14px}
+#gForm label{font-weight:800;font-size:22px;letter-spacing:-.015em}
+#gForm input{width:100%;min-height:54px;border:0;border-radius:14px;background:#fff;color:#25121c;padding:0 18px;font:600 18px Jakarta,sans-serif;letter-spacing:.06em}
+#gForm button{min-height:52px;border:0;border-radius:14px;font:800 16px Jakarta,sans-serif;background:#f5cfd8;color:#43182f}
+#gForm button.gb{background:none;color:#f5cfd8;font-weight:700;min-height:44px}
+#gForm button:disabled{opacity:.6;cursor:progress}
+.gerr{margin:0;color:#ffc4cd;font-weight:600;font-size:15px}
+.gerr:empty{display:none}
+@media(hover:hover){.case:hover{translate:0 -8px;rotate:0deg}#gForm button:not(.gb):not(:disabled):hover{background:#fff}}
+@media(min-width:900px){#gate{padding:36px 48px 48px}#gate .glogo{height:54px}.gw{grid-template-columns:1.1fr 1fr;align-items:center;gap:64px}#gate h1{font-size:clamp(72px,7.6vw,112px)}.gt p{font-size:19px;margin-top:24px}
+ .cases{max-width:500px;gap:26px;margin:0 0 0 auto}.case{border-radius:46px;padding:0 28px 30px}.case.cus{rotate:-4deg}.case.team{rotate:4deg;top:26px}.cam{font-size:21px;top:24px;left:24px}.case b{font-size:30px}.case small{font-size:16px}#gForm{margin:0 0 0 auto;padding:36px 32px}}
+@media(prefers-reduced-motion:no-preference){.case{transition:translate .35s cubic-bezier(.2,.8,.2,1),rotate .35s cubic-bezier(.2,.8,.2,1)}}
 </style>
 </head>
 <body>
+<section id="gate" aria-label="Peeperly customer support">
+  <img class="glogo" src="https://cdn.shopify.com/s/files/1/0565/7214/9957/files/03_39245787-6c00-474d-bfa5-6ab6b32d5de5.png?v=1643698931" alt="Peeperly" onerror="this.outerHTML='<span class=&quot;glogoT&quot;>PEEPERLY</span>'">
+  <div class="gw">
+    <div class="gt"><h1>No customer left on read.</h1><p>Something not right with your order? Tell us, and our team will get back to you within 24 to 48 hours.</p></div>
+    <div class="cases" id="gPick">
+      <a class="case cus" href="/raise"><span class="cam" aria-hidden="true"></span><b>I’m a customer</b><small>Raise your concern</small><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+      <button class="case team" type="button" id="gTeam"><span class="cam" aria-hidden="true"></span><b>I’m from Peeperly</b><small>Enter access code</small><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <form id="gForm" novalidate hidden><label for="codeIn">Team access code</label><input id="codeIn" type="password" autocomplete="current-password"><p class="gerr" id="eCode" role="alert"></p><button type="submit" id="gGo">Open the desk</button><button type="button" class="gb" id="gBack">Back</button></form>
+  </div>
+</section>
 <div id="offline" role="alert" hidden>You are offline. Nothing can be saved until your internet is back.</div>
 <header>
   <div class="wrap">
@@ -286,6 +384,7 @@ textarea.in{min-height:120px;resize:vertical;line-height:1.47}
       <div class="hdr-actions">
         <button class="hbtn" id="meBtn" type="button">You: <b id="meName">set your name</b></button>
         <button class="hbtn" id="teamBtn" type="button">Team</button>
+        <button class="hbtn" id="repBtn" type="button">Agent report</button>
         <button class="hbtn" id="actBtn" type="button" hidden>Activity log</button>
         <button class="cta" id="newBtn" type="button"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v14M2 9h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>New complaint <kbd>N</kbd></button>
       </div>
@@ -298,11 +397,15 @@ textarea.in{min-height:120px;resize:vertical;line-height:1.47}
   <div class="search"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 14l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
   <label class="sr" for="q">Search</label>
   <input id="q" type="search" placeholder="Search customer, Instagram ID, order ID, team member" autocomplete="off"></div>
-  <label class="sr" for="who">Assigned to</label><select id="who"></select>
+  <label class="sr" for="who">Person</label><select id="who"></select>
+  <label class="sr" for="when">Logged on</label><select id="when"><option value="any">Any date</option><option value="today">Logged today</option><option value="yest">Logged yesterday</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="pick">Pick a date</option></select>
+  <label class="sr" for="whenD">Date</label><input type="date" id="whenD" hidden>
+  <label class="sr" for="sort">Order</label><select id="sort"><option value="new">Newest first</option><option value="old">Oldest first</option></select>
 </div></div>
 
 <main class="wrap">
   <div class="notice" id="notice" hidden><span id="noticeTxt"></span></div>
+  <div id="alerts" role="status"></div>
   <div id="list" aria-live="polite"></div>
 </main>
 
@@ -358,6 +461,8 @@ textarea.in{min-height:120px;resize:vertical;line-height:1.47}
     </div>
     <div id="dResolution"></div>
     <div class="sec"><h3>Details</h3><dl class="dl" id="dFacts">
+      <div><dt>Logged on</dt><dd id="dOn"></dd></div>
+      <div><dt id="dDueL">Pending for</dt><dd id="dDue"></dd></div>
       <div><dt>Raised by</dt><dd id="dBy"></dd></div>
       <div><dt><label for="dAssign">Assigned to</label></dt><dd><div class="assign" id="dAssignWrap"><input id="dAssign" maxlength="40" list="teamNames" autocomplete="off" placeholder="Type a support name"><button type="button" class="btn mini" id="dAssignMe">Me</button></div><span id="dAssignRO"></span></dd></div>
       <div><dt><label for="dFollow">Follow up on</label></dt><dd><input type="date" id="dFollow"></dd></div>
@@ -422,6 +527,17 @@ textarea.in{min-height:120px;resize:vertical;line-height:1.47}
   </div>
 </dialog>
 
+<!-- Agent report -->
+<dialog id="repDlg" aria-labelledby="repTitle">
+  <div class="dlg-h"><h2 id="repTitle">Agent report</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="dlg-b">
+    <div class="rtop"><label for="repWhen" style="font-weight:600">Complaints logged</label><select class="in" id="repWhen"><option value="all">All time</option><option value="today">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="month">This month</option></select></div>
+    <dl class="rsum" id="repSum"></dl>
+    <table class="rep"><thead><tr><th scope="col">Agent</th><th scope="col">Handled</th><th scope="col">Resolved</th><th scope="col">Pending now</th><th scope="col">Average resolving time</th></tr></thead><tbody id="repRows"></tbody></table>
+    <p class="hint" style="margin-top:16px">Handled means assigned to them or resolved by them. Resolving time runs from when the complaint was logged to when it was marked resolved.</p>
+  </div>
+</dialog>
+
 <!-- Activity log -->
 <dialog id="actDlg" aria-labelledby="actTitle">
   <div class="dlg-h"><h2 id="actTitle">Activity log</h2><span style="display:flex;gap:8px"><button class="btn mini" type="button" id="actRef">Refresh</button><button class="x" type="button" data-close aria-label="Close">×</button></span></div>
@@ -441,18 +557,6 @@ textarea.in{min-height:120px;resize:vertical;line-height:1.47}
   <div class="dlg-f"><button class="btn ghost" type="button" id="cNo">No, go back</button><button class="btn pri" type="button" id="cYes">Yes</button></div>
 </dialog>
 
-<!-- Access code -->
-<dialog id="codeDlg" aria-labelledby="codeTitle">
-  <form id="codeForm" novalidate>
-    <div class="dlg-h"><h2 id="codeTitle">Team access code</h2></div>
-    <div class="dlg-b f">
-      <p style="margin:0;color:var(--mute)">This desk holds customer details, so it is locked to the team. Enter the code once on this device.</p>
-      <div><label class="l" for="codeIn">Access code <span class="req">*</span></label><input class="in" id="codeIn" type="password" autocomplete="current-password"><div class="err" id="eCode"></div></div>
-    </div>
-    <div class="dlg-f"><button class="btn pri big" type="submit">Unlock</button></div>
-  </form>
-</dialog>
-
 <datalist id="teamNames"></datalist><datalist id="allNamesL"></datalist>
 <div id="toast" role="status" hidden><span id="toastTxt"></span><button type="button" id="toastUndo" hidden>Undo</button></div>
 
@@ -469,6 +573,7 @@ const IC={
   'Website chat':'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
   Marketplace:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
   Other:'<circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/>',
+  'Customer form':'<circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
   img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
   chat:'<path d="M4 5h16v11H9l-5 4z"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'
 };
@@ -481,15 +586,16 @@ const CH={
   Email:{label:'Email address',ph:'name@email.com',kind:'email'},
   'Website chat':{label:'Name or email used in chat',ph:'',kind:'text'},
   Marketplace:{label:'Platform and buyer ID',ph:'e.g. Amazon, Myntra',kind:'text'},
-  Other:{label:'Contact details',ph:'',kind:'text'}
+  Other:{label:'Contact details',ph:'',kind:'text'},
+  'Customer form':{label:'Mobile number',ph:'',kind:'phone'}
 };
-const CHS=Object.keys(CH);
-const ST={open:'New',working:'Working on it',waiting:'Waiting for customer',resolved:'Resolved'};
+const CHS=Object.keys(CH).filter(c=>c!=='Customer form');
+const ST={open:'Open',working:'Working on it',waiting:'Waiting for customer',resolved:'Resolved'};
 const QUICK=['Messaged customer, no reply yet','Spoke to customer','Asked for photos/video','Replacement shipped','Refund initiated','Escalated to courier','Asked warehouse to check'];
 const DAY=864e5;
 const QUICKR=['Customer messaged again','Customer is upset, please hurry','Customer shared more details','Told customer we are on it','Customer confirmed it is solved'];
 
-const S={role:'',raisers:[],seen:{},drafts:{},tickets:[],team:[],me:'',view:'all',q:'',who:'all',brand:'all',openId:null,logs:[],shots:[],unsubLog:null,unsubShots:null,store:null,assets:null,loaded:false};
+const S={role:'',raisers:[],seen:{},drafts:{},tickets:[],team:[],me:'',view:'main',when:'any',day:'',sort:'new',q:'',who:'all',brand:'all',openId:null,logs:[],shots:[],unsubLog:null,unsubShots:null,store:null,assets:null,loaded:false};
 try{S.me=localStorage.getItem('pp-me')||'';S.role=localStorage.getItem('pp-role')||'';S.seen=JSON.parse(localStorage.getItem('pp-seen')||'{}')}catch(e){}
 const saveSeen=()=>{try{localStorage.setItem('pp-seen',JSON.stringify(S.seen))}catch(e){}};
 const isSup=()=>S.role!=='raise';
@@ -506,7 +612,12 @@ const igName=v=>String(v||'').trim().replace(/^https?:\/\/(www\.)?instagram\.com
 function normContact(ch,v){const k=(CH[ch]||CH.Other).kind;v=String(v||'').trim();if(!v)return'';if(k==='phone')return digits(v);if(k==='ig')return igName(v);if(k==='email')return v.toLowerCase();return v}
 function ckey(ch,v){const k=(CH[ch]||CH.Other).kind,n=normContact(ch,v);if(!n)return'';return(k==='phone'?'p:':k==='ig'?'ig:':k==='email'?'e:':'t:')+n.toLowerCase()}
 function showContact(t){const k=(CH[t.channel]||CH.Other).kind;if(!t.contact)return'';if(k==='ig')return'@'+t.contact;if(k==='phone'&&t.contact.length===10)return t.contact.slice(0,5)+' '+t.contact.slice(5);return t.contact}
-const flag=t=>{if(t.status==='resolved')return'';const td=today();if(t.followUp&&t.followUp<td)return'Follow-up overdue';if(t.followUp===td)return'Follow up today';if(Date.now()-t.updatedAt>DAY)return'No update for '+rel(t.updatedAt).replace(' ago','');return''};
+const dur=ms=>{const m=Math.max(0,Math.floor(ms/6e4));if(m<1)return'under 1m';if(m<60)return m+'m';const h=Math.floor(m/60);if(h<24)return h+'h'+(m%60?' '+m%60+'m':'');return Math.floor(h/24)+'d'+(h%24?' '+h%24+'h':'')};
+/* Every complaint must have someone on it within 24 hours of being logged. */
+const lateAssign=t=>t.status!=='resolved'&&!t.assignee&&Date.now()-t.createdAt>=DAY;
+const byCustomer=t=>t.source==='customer';
+const raisedBy=t=>byCustomer(t)?'the customer':t.createdBy||'someone';
+const flag=t=>{if(t.status==='resolved')return'';if(lateAssign(t))return'Not assigned for '+dur(Date.now()-t.createdAt);const td=today();if(t.followUp&&t.followUp<td)return'Follow-up overdue';if(t.followUp===td)return'Follow up today';if(Date.now()-t.updatedAt>DAY)return'No update for '+rel(t.updatedAt).replace(' ago','');return''};
 const REFC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const newRef=()=>{const d=new Date();let r;do{r='PP-'+pad(d.getDate())+pad(d.getMonth()+1)+'-'+Array.from({length:4},()=>REFC[Math.floor(Math.random()*REFC.length)]).join('')}while(S.tickets.some(t=>t.id===r));return r};
 async function freeRef(){for(let i=0;i<6;i++){const r=newRef();if(!(await S.store.exists(r)))return r}throw new Error('Could not create a ticket number')}
@@ -633,10 +744,6 @@ function apiStore(){
 }
 const apiAssets={max:1600,q:.82,prefix:'/api/img?id=',
   upload:async b=>api('up',{},{data:await toData(b)},'/api/img')};
-function askCode(wrong){return new Promise(res=>{const d=$('codeDlg');$('eCode').textContent=wrong?'That code is not right. Try again.':'';$('codeIn').value='';
-  $('codeForm').onsubmit=e=>{e.preventDefault();const v=$('codeIn').value.trim();if(!v){$('eCode').textContent='Enter the code';return}d.close();res(v)};
-  d.addEventListener('cancel',e=>e.preventDefault(),{once:true});d.showModal();$('codeIn').focus()})}
-
 /* ---------- who am I ---------- */
 const ROLE={raise:'Raising team',support:'Support team'};
 function renderMe(){$('meName').textContent=S.me?S.me+(S.role?' · '+(S.role==='raise'?'Raising':'Support'):''):'set your name';$('dAs').textContent=S.me||'(no name yet)';document.documentElement.dataset.role=S.role||'support';$('actBtn').hidden=!(isAdmin()&&S.store&&S.store.activity)}
@@ -651,27 +758,35 @@ $('nameForm').onsubmit=e=>{e.preventDefault();const v=canon($('nameIn').value);
   $('eNameIn').textContent=v?'':'Please type your name';$('eRole').textContent=pickRole?'':'Tap the team you work in';if(!v||!pickRole)return;
   const roleChanged=pickRole!==S.role,was=S.me;S.me=v;S.role=pickRole;try{localStorage.setItem('pp-me',v);localStorage.setItem('pp-role',pickRole)}catch(x){}
   ensureTeam(v,pickRole);if((roleChanged||was!==v)&&S.store&&S.store.renamed)S.store.renamed(was,pickRole).catch(()=>{});
-  if(roleChanged){S.who='all';S.view='all'}
+  if(roleChanged){S.who='all';S.view='main'}
   renderMe();{const f=afterName;$('nameDlg').close();afterName=f}renderFilters();renderAll();if(S.openId)openTicket(S.openId);if(afterName){const f=afterName;afterName=null;f()}};
 
 /* ---------- filters & tabs ---------- */
-const VIEWS=[['all','All complaints'],['todo','To do'],['attention','Needs attention'],['open','New'],['working','Working on it'],['waiting','Waiting for customer'],['resolved','Resolved']];
-function inView(t,v){if(v==='all')return true;if(v==='todo')return t.status!=='resolved'||pingResolved(t);if(v==='attention')return !!flag(t);return t.status===v}
+const VIEWS=[['main','All pending'],['unassigned','Not assigned in 24h'],['attention','Needs attention'],['open','Open'],['working','Working on it'],['waiting','Waiting for customer'],['resolved','Resolved']];
+/* Resolved complaints leave the main page. They live in the Resolved tab. */
+function inView(t,v){if(v==='main')return t.status!=='resolved';if(v==='unassigned')return lateAssign(t);if(v==='attention')return !!flag(t);return t.status===v}
+function inDates(t){
+  if(S.when==='any')return true;const d=new Date();d.setHours(0,0,0,0);const c=t.createdAt;
+  if(S.when==='today')return c>=+d;if(S.when==='yest')return c<+d&&c>=+d-DAY;if(S.when==='pick')return !S.day||dayKey(c)===S.day;return c>=+d-(S.when-1)*DAY}
+const dayKey=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const dayName=ms=>{const k=dayKey(ms),d=new Date(ms),s=d.toLocaleDateString('en-IN',{day:'numeric',month:'short',...(d.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})});return k===dayKey(Date.now())?'Today, '+s:k===dayKey(Date.now()-DAY)?'Yesterday, '+s:d.toLocaleDateString('en-IN',{weekday:'long'})+', '+s};
 function passes(t){
+  if(!inDates(t))return false;
+  if(S.who==='customer'&&!byCustomer(t))return false;
   if(S.who==='mine'&&t.assignee!==S.me)return false;
   if(S.who==='raised'&&t.createdBy!==S.me)return false;
   if(S.who==='none'&&t.assignee)return false;
-  if(!['all','mine','raised','none'].includes(S.who)&&t.assignee!==S.who)return false;
+  if(!['all','mine','raised','none','customer'].includes(S.who)&&t.assignee!==S.who)return false;
   const q=S.q.trim().toLowerCase().replace(/^@/,'');if(!q)return true;
   const qd=q.replace(/\D/g,'');
   return [t.name,t.order,t.id,t.concern,t.lastNote,t.contact,t.channel,t.createdBy,t.resolvedBy,t.assignee].some(x=>String(x||'').toLowerCase().includes(q))||(qd.length>=4&&String(t.contact||'').includes(qd));
 }
 function renderTabs(){
   const base=S.tickets.filter(passes);
-  $('tabs').innerHTML=VIEWS.map(([k,l])=>{const n=base.filter(t=>inView(t,k)).length;return`<button type="button" class="tab${k==='attention'&&n?' alert':''}" data-v="${k}" aria-pressed="${S.view===k}"><b>${S.loaded?n:'–'}</b><span>${l}</span></button>`}).join('');
+  $('tabs').innerHTML=VIEWS.map(([k,l])=>{const n=base.filter(t=>inView(t,k)).length;return`<button type="button" class="tab${(k==='attention'||k==='unassigned')&&n?' alert':''}" data-v="${k}" aria-pressed="${S.view===k}"><b>${S.loaded?n:'–'}</b><span>${ST[k]?`<i class="dot s-${k}"></i>`:''}${l}</span></button>`}).join('');
 }
 $('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.view=b.dataset.v;saveFilters();renderAll()};
-function allNames(){const m=new Map();for(const n of[...S.team,...S.raisers,...S.tickets.flatMap(t=>[t.assignee,t.createdBy,t.resolvedBy])]){const v=String(n||'').trim();if(v&&!m.has(v.toLowerCase()))m.set(v.toLowerCase(),v)}return[...m.values()].sort((a,b)=>a.localeCompare(b))}
+function allNames(){const m=new Map();for(const n of[...S.team,...S.raisers,...S.tickets.flatMap(t=>[t.assignee,byCustomer(t)?'':t.createdBy,t.resolvedBy])]){const v=String(n||'').trim();if(v&&!m.has(v.toLowerCase()))m.set(v.toLowerCase(),v)}return[...m.values()].sort((a,b)=>a.localeCompare(b))}
 function canon(n){n=String(n||'').trim().replace(/\s+/g,' ');if(!n)return'';const f=allNames().find(x=>x.toLowerCase()===n.toLowerCase());return f||n.replace(/\b\p{L}/gu,c=>c.toUpperCase())}
 const inList=(l,n)=>l.some(x=>x.toLowerCase()===String(n).toLowerCase());
 async function ensureTeam(n,which='support'){if(!n||!S.store||inList(S.team,n)||inList(S.raisers,n))return;try{if(S.store.join)return await S.store.join(n,which);const d={names:S.team.slice(),raisers:S.raisers.slice()};(which==='raise'?d.raisers:d.names).push(n);await S.store.setTeam(d)}catch(e){}}
@@ -680,60 +795,81 @@ function renderFilters(){
   const names=[...new Set([...S.team,...S.tickets.map(t=>t.assignee).filter(Boolean)])].sort();
   $('allNamesL').innerHTML=allNames().map(n=>`<option value="${esc(n)}"></option>`).join('');
   $('teamNames').innerHTML=supNames().map(n=>`<option value="${esc(n)}"></option>`).join('');
-  if(!['all','mine','raised','none',...names].includes(S.who))S.who='all';
-  $('who').innerHTML=[['all','Everyone'],['raised','Raised by me'],['mine','Assigned to me'],['none','Not assigned yet'],...names.map(n=>[n,n])].map(([v,l])=>`<option value="${esc(v)}"${v===S.who?' selected':''}>${esc(l)}</option>`).join('');
+  if(!['all','mine','raised','none','customer',...names].includes(S.who))S.who='all';
+  $('who').innerHTML=[['all','Everyone'],['raised','Raised by me'],['mine','Assigned to me'],['none','Not assigned yet'],['customer','Sent by customers'],...names.map(n=>[n,n])].map(([v,l])=>`<option value="${esc(v)}"${v===S.who?' selected':''}>${esc(l)}</option>`).join('');
 }
 $('who').onchange=e=>{S.who=e.target.value;if((S.who==='mine'||S.who==='raised')&&!S.me)needName(()=>renderAll());saveFilters();renderAll()};
 $('q').oninput=e=>{S.q=e.target.value;renderAll()};
+$('when').onchange=e=>{S.when=e.target.value;const p=S.when==='pick';$('whenD').hidden=!p;if(p){$('whenD').max=today();if(!S.day)S.day=$('whenD').value=today();$('whenD').focus()}renderAll()};
+$('whenD').onchange=e=>{S.day=e.target.value;renderAll()};
+$('sort').onchange=e=>{S.sort=e.target.value;renderAll()};
 
 /* ---------- list ---------- */
-function sorted(list){
-  const pin=t=>pingResolved(t)||pingNote(t)?1:0;
-  if(S.view==='resolved')return list.sort((a,b)=>pin(b)-pin(a)||(b.resolvedAt||b.updatedAt)-(a.resolvedAt||a.updatedAt));
-  return list.sort((a,b)=>pin(b)-pin(a)||(a.status==='resolved')-(b.status==='resolved')||(b.priority==='urgent')-(a.priority==='urgent')||(!!flag(b))-(!!flag(a))||a.updatedAt-b.updatedAt);
+const whenOf=t=>S.view==='resolved'?t.resolvedAt||t.updatedAt:t.createdAt;
+/* Date-wise groups. Anything with fresh news for this person sits above the dates. */
+function groups(list){
+  list.sort((a,b)=>S.sort==='old'?whenOf(a)-whenOf(b):whenOf(b)-whenOf(a));
+  const out=[],at=new Map(),news=list.filter(t=>pingResolved(t)||pingNote(t));
+  if(news.length)out.push({label:S.view==='resolved'?'Tell these customers it is solved':'New update from the raising team',list:news});
+  for(const t of list){if(news.includes(t))continue;const k=dayKey(whenOf(t));if(!at.has(k)){const g={label:(S.view==='resolved'?'Resolved ':'')+(S.view==='resolved'?dayName(whenOf(t)).replace(/^(Today|Yesterday)/,x=>x.toLowerCase()):dayName(whenOf(t))),list:[]};at.set(k,g);out.push(g)}at.get(k).list.push(t)}
+  for(const g of out)g.list.sort((a,b)=>(b.priority==='urgent'&&b.status!=='resolved')-(a.priority==='urgent'&&a.status!=='resolved'));
+  return out;
 }
+function assignLine(t){if(t.assignee)return'With <b>'+esc(t.assignee)+'</b>';const left=t.createdAt+DAY-Date.now();return left>0?`<span style="color:var(--work);font-weight:600">Not assigned. ${esc(dur(left))} left to assign</span>`:`<span class="flag">Not assigned. Late by ${esc(dur(-left))}</span>`}
 const pingResolved=t=>t.status==='resolved'&&S.me&&t.createdBy===S.me&&S.seen[S.me+'|'+t.id]!==t.resolvedAt;
 const pingNote=t=>t.status!=='resolved'&&isSup()&&t.lastRole==='raise'&&t.lastBy!==S.me&&S.seen[S.me+'|'+t.id]!==t.updatedAt;
 function card(t){
-  const fl=flag(t),urgent=t.priority==='urgent'&&t.status!=='resolved',c=showContact(t);
+  const res=t.status==='resolved',urgent=t.priority==='urgent'&&!res,c=showContact(t),age=Date.now()-t.createdAt,fl=lateAssign(t)?'':flag(t);
   const pr=pingResolved(t),pn=pingNote(t);
   return`<button type="button" class="tk${urgent?' urgent':''}${pr?' hl':pn?' hl2':''}" data-id="${esc(t.id)}">
+  <div class="tk-st"><span class="pill s-${esc(t.status)}">${esc(ST[t.status]||t.status)}</span>${urgent?'<span class="urg">URGENT</span>':''}${res?`<span class="due ok">Resolved in ${esc(dur((t.resolvedAt||t.updatedAt)-t.createdAt))}</span>`:`<span class="due${age>=2*DAY?' d2':age>=DAY?' d1':''}">Pending ${esc(dur(age))}</span>`}</div>
   ${pr?'<div style="margin-bottom:12px"><span class="ping">Resolved · tell the customer</span></div>':pn?'<div style="margin-bottom:12px"><span class="ping alt">New update from '+esc(t.lastBy||'raising team')+'</span></div>':''}
-  <div class="tk-top">${avCh(t)}<div class="tk-who"><span class="tk-name">${esc(t.name)}</span><span class="ref">${esc(t.channel)}${c?' · '+esc(c):''}</span></div>${urgent?'<span class="urg">URGENT</span>':''}</div>
+  <div class="tk-top">${avCh(t)}<div class="tk-who"><span class="tk-name">${esc(t.name)}</span><span class="ref">${esc(t.channel)}${c?' · '+esc(c):''}</span></div></div>
   <div class="tk-concern">${esc(t.concern)}</div>
   ${t.lastNote?`<div class="tk-last"><b>Latest:</b> ${esc(t.lastNote)}</div>`:''}
-  <div class="meta"><span class="pill s-${esc(t.status)}">${esc(ST[t.status]||t.status)}</span><span class="chip">${esc(t.type)}</span>${t.shotCount?`<span class="chip">${svg(IC.img,13)}${t.shotCount}</span>`:''}</div>
-  <div class="meta m2">${(t.status==='resolved'?['Raised by <b>'+esc(t.createdBy||'—')+'</b>','<span style="color:var(--done);font-weight:700">Resolved by '+esc(t.resolvedBy||t.assignee||'—')+'</span>',esc(rel(t.resolvedAt||t.updatedAt))]
-    :['Raised by <b>'+esc(t.createdBy||'—')+'</b>',t.assignee?'With <b>'+esc(t.assignee)+'</b>':'<span class="flag">Not assigned</span>',fl?`<span class="flag">${esc(fl)}</span>`:'Updated '+esc(rel(t.updatedAt))]).map(x=>`<span>${x}</span>`).join('<span aria-hidden="true">·</span>')}</div></button>`;
+  <div class="meta"><span class="chip">${esc(t.type)}</span>${byCustomer(t)?'<span class="chip">Sent by customer</span>':''}${t.shotCount?`<span class="chip">${svg(IC.img,13)}${t.shotCount}</span>`:''}</div>
+  <div class="when"><div><span>Logged <b>${esc(fmt(t.createdAt))}</b> by ${esc(raisedBy(t))}</span>
+   <span>${res?'Resolved <b>'+esc(fmt(t.resolvedAt||t.updatedAt))+'</b> by '+esc(t.resolvedBy||t.assignee||'someone'):assignLine(t)+(fl?` · <span class="flag">${esc(fl)}</span>`:'')}</span></div></div></button>`;
 }
+function renderAlerts(){
+  if(!S.loaded){$('alerts').innerHTML='';return}
+  const late=S.tickets.filter(lateAssign),done=S.tickets.filter(pingResolved),out=[];
+  if(late.length&&S.view!=='unassigned'){const o=Math.max(...late.map(t=>Date.now()-t.createdAt));out.push(`<div class="al bad"><i class="dot s-open"></i><span>${late.length===1?'1 complaint has':late.length+' complaints have'} not been assigned to anyone in 24 hours. ${late.length===1?'It has':'The oldest has'} been waiting ${esc(dur(o))}.</span><button type="button" class="btn mini" data-go="unassigned">Show</button></div>`)}
+  if(done.length&&S.view!=='resolved')out.push(`<div class="al good"><i class="dot s-resolved"></i><span>${done.length===1?'1 complaint you raised is':done.length+' complaints you raised are'} resolved. Tell the customer${done.length>1?'s':''}.</span><button type="button" class="btn mini" data-go="resolved">Show</button></div>`);
+  const h=out.join('');if($('alerts').innerHTML!==h)$('alerts').innerHTML=h;
+}
+function resetFilters(){S.q='';$('q').value='';S.who='all';S.brand='all';S.when='any';$('when').value='any';$('whenD').hidden=true;renderFilters()}
+$('alerts').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;resetFilters();S.view=b.dataset.go;renderAll()};
 function renderList(){
   if(!S.loaded){$('list').innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div><p id="loadMsg" style="grid-column:1/-1;text-align:center;color:var(--mute);font-size:14px">Loading complaints…</p>';return}
-  const list=sorted(S.tickets.filter(t=>passes(t)&&inView(t,S.view)));
-  if(list.length){$('list').innerHTML=list.map(card).join('');return}
-  const none=!S.tickets.length,filtered=S.q||S.who!=='all';
-  $('list').innerHTML=`<div class="empty"><div class="art">${svg(none?IC.chat:IC.ok,30)}</div><h2>${none?'No complaints logged yet':S.view==='attention'?'Nothing needs attention':'Nothing here'}</h2>
+  const list=S.tickets.filter(t=>passes(t)&&inView(t,S.view));
+  const solved=S.q.trim()&&S.view!=='resolved'?S.tickets.filter(t=>t.status==='resolved'&&passes(t)).length:0;
+  const also=solved?`<button class="btn also" type="button" data-solved>${solved===1?'1 resolved complaint also matches':solved+' resolved complaints also match'}. Show</button>`:'';
+  if(list.length){$('list').innerHTML=groups(list).map(g=>`<h2 class="day">${esc(g.label)} <span>${g.list.length===1?'1 complaint':g.list.length+' complaints'}</span></h2>`+g.list.map(card).join('')).join('')+also;return}
+  const none=!S.tickets.length,filtered=S.q||S.who!=='all'||S.when!=='any';
+  $('list').innerHTML=`<div class="empty"><div class="art">${svg(none?IC.chat:IC.ok,30)}</div><h2>${none?'No complaints logged yet':S.view==='attention'?'Nothing needs attention':S.view==='unassigned'?'Everything is assigned on time':S.view==='main'&&!filtered?'All complaints are resolved':'Nothing here'}</h2>
   <p>${none?'When a customer message comes in on Instagram, WhatsApp or a call, log it here so the team can follow it to the end.':filtered?'Try clearing the search or filters.':'All caught up.'}</p>
-  ${none?'<button class="btn pri big" type="button" data-new>Log first complaint</button>':filtered?'<button class="btn" type="button" data-clear>Clear filters</button>':''}</div>`;
+  ${none?'<button class="btn pri big" type="button" data-new>Log first complaint</button>':filtered?'<button class="btn" type="button" data-clear>Clear filters</button>':''}</div>`+also;
 }
 $('list').onclick=e=>{const c=e.target.closest('.tk');if(c)return openTicket(c.dataset.id);if(e.target.closest('[data-new]'))openNew();
-  if(e.target.closest('[data-clear]')){S.q='';$('q').value='';S.who='all';S.brand='all';saveFilters();renderFilters();renderAll()}};
+  if(e.target.closest('[data-solved]')){S.view='resolved';renderAll()}
+  if(e.target.closest('[data-clear]')){resetFilters();renderAll()}};
 function renderGreet(){
   if(!S.loaded)return;
   const open=S.tickets.filter(t=>t.status!=='resolved');
   const h=new Date().getHours(),hi=esc((h<12?'Good morning':h<17?'Good afternoon':'Good evening')+(S.me?', '+S.me:''));
   const parts=[];
   if(S.role==='raise'){
-    const mine=open.filter(t=>t.createdBy===S.me).length,done=S.tickets.filter(pingResolved).length;
-    parts.push(`<b>${open.length}</b> open on the desk`,`<b>${mine}</b> raised by you`);
-    if(done)parts.push(`<b>${done}</b> just resolved, tell the customer${done>1?'s':''}`);
+    const mine=open.filter(t=>t.createdBy===S.me).length;
+    parts.push(`<b>${open.length}</b> pending on the desk`,`<b>${mine}</b> raised by you`);
   }else{
     const att=open.filter(t=>flag(t)).length,mine=S.me?open.filter(t=>t.assignee===S.me).length:0,un=open.filter(t=>!t.assignee).length,nw=S.tickets.filter(pingNote).length;
-    parts.push(`<b>${open.length}</b> open`);
+    parts.push(`<b>${open.length}</b> pending`);
     if(un)parts.push(`<b>${un}</b> not assigned`);if(att)parts.push(`<b>${att}</b> need${att>1?'':'s'} attention`);if(mine)parts.push(`<b>${mine}</b> with you`);if(nw)parts.push(`<b>${nw}</b> new update${nw>1?'s':''} from raising team`);
   }
   $('greet').innerHTML=hi+' · '+parts.join(', ');
 }
-function renderAll(){renderTabs();renderList();renderGreet();if(S.openId)fillDetail()}
+function renderAll(){renderTabs();renderAlerts();renderList();renderGreet();if(S.openId)fillDetail()}
 
 /* ---------- new complaint ---------- */
 const NF={type:'',channel:'',pri:'normal',files:[],edit:null,snap:''};
@@ -837,13 +973,13 @@ $('newForm').onsubmit=e=>{
 /* ---------- ticket detail ---------- */
 const cur=()=>S.tickets.find(t=>t.id===S.openId);
 const sameName=(a,b)=>!!a&&!!b&&String(a).trim().toLowerCase()===String(b).trim().toLowerCase();
-const canEdit=t=>sameName(S.me,t.createdBy)||sameName(S.me,t.enteredBy);
+const canEdit=t=>!byCustomer(t)&&(sameName(S.me,t.createdBy)||sameName(S.me,t.enteredBy));
 function openTicket(id){
   if(!(S.me&&S.role))return needName(()=>openTicket(id));
   if((!$('drawer').open||S.openId!==id)&&S.store.opened)S.store.opened(id).catch(()=>{});
   if(S.unsubLog)S.unsubLog();if(S.unsubShots)S.unsubShots();S.logs=[];S.shots=[];S.openId=id;
   $('dNote').value=S.drafts[id]||'';$('eNote').textContent='';$('dResText').value=S.drafts[id+':r']||'';$('dResolveBox').hidden=!$('dResText').value;$('eRes').textContent='';$('eResBy').textContent='';if($('dResText').value)$('dResBy').value=S.me||'';
-  {const t=S.tickets.find(x=>x.id===id);if(t){S.seen[S.me+'|'+id]=t.status==='resolved'?t.resolvedAt:t.updatedAt;saveSeen();setTimeout(()=>{renderTabs();renderList();renderGreet()})}}
+  {const t=S.tickets.find(x=>x.id===id);if(t){S.seen[S.me+'|'+id]=t.status==='resolved'?t.resolvedAt:t.updatedAt;saveSeen();setTimeout(()=>{renderTabs();renderAlerts();renderList();renderGreet()})}}
   $('dQuick').innerHTML=(isSup()?QUICK:QUICKR).map(q=>`<button type="button">${esc(q)}</button>`).join('');
   fillDetail();renderShots();
   S.unsubLog=S.store.subLog(id,l=>{S.logs=l;renderLog()});
@@ -865,18 +1001,20 @@ function contactActions(t){
 function fillDetail(){
   const t=cur();if(!t){if($('drawer').open){$('drawer').close();toast('That complaint could not be found')}return}
   $('dName').textContent=t.name;$('dAv').innerHTML=avCh(t,'lg').replace(/^<span class="avw">|<\/span>$/g,'');
-  $('dSub').textContent=t.id+' · via '+t.channel+' · logged '+fmt(t.createdAt)+(t.createdBy?' by '+t.createdBy:'');
+  $('dSub').textContent=t.id+' · via '+t.channel+' · logged '+fmt(t.createdAt)+' by '+raisedBy(t);
   $('dContact').innerHTML=contactActions(t);
-  $('dEdit').hidden=!canEdit(t);$('dEditNote').textContent=canEdit(t)?'':'Only '+(t.createdBy||'the person who logged it')+' can edit this complaint';
+  $('dEdit').hidden=!canEdit(t);$('dEditNote').textContent=canEdit(t)?'':byCustomer(t)?'The customer wrote this, so it cannot be edited. Add an update instead.':'Only '+(t.createdBy||'the person who logged it')+' can edit this complaint';
   $('dStatus').setAttribute('aria-disabled',String(!isSup()));$('dStatusNote').hidden=isSup();
-  $('dStatus').innerHTML=Object.entries(ST).map(([k,l])=>`<button type="button" class="s-${k}" data-s="${k}" aria-pressed="${t.status===k}">${l}</button>`).join('');
+  $('dStatus').innerHTML=Object.entries(ST).map(([k,l])=>`<button type="button" class="s-${k}" data-s="${k}" aria-pressed="${t.status===k}"><i class="dot s-${k}"></i>${l}</button>`).join('');
   $('dResolution').innerHTML=t.status==='resolved'&&t.resolution?`<div class="sec"><h3>Resolution</h3><div class="resol">${esc(t.resolution)}<small>Resolved by <b>${esc(t.resolvedBy||'—')}</b> · ${esc(fmt(t.resolvedAt))}</small></div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn" id="dReopen">Not solved? Reopen</button><span style="font-size:13px;color:var(--mute)">Write the reason in "Add an update" first</span></div></div>`:'';
   $('dAssignWrap').hidden=!isSup();$('dAssignRO').hidden=isSup();$('dAssignRO').innerHTML=t.assignee?esc(t.assignee):'<span class="flag">Not assigned yet</span>';
   if(document.activeElement!==$('dAssign'))$('dAssign').value=t.assignee||'';
   $('dFollow').min=today();if(document.activeElement!==$('dFollow'))$('dFollow').value=t.followUp||'';
   $('dConcern').textContent=t.concern;
   $('dPriV').innerHTML=(t.priority==='urgent'?'<span class="urg">URGENT</span>':'Normal')+` <button type="button" class="btn mini" id="dPri">${t.priority==='urgent'?'Make normal':'Make urgent'}</button>`;
-  $('dBy').textContent=t.createdBy||'—';$('dType').textContent=t.type;$('dBrand').textContent=t.brand;$('dOrder').textContent=t.order||'Not given';
+  $('dBy').textContent=byCustomer(t)?'Customer, from the complaint form':t.createdBy||'—';
+  $('dOn').textContent=fmt(t.createdAt);{const r=t.status==='resolved';$('dDueL').textContent=r?'Resolved in':'Pending for';$('dDue').innerHTML=esc(dur((r?t.resolvedAt||t.updatedAt:Date.now())-t.createdAt))+(!r&&!t.assignee?' · '+assignLine(t):'')}
+  $('dType').textContent=t.type;$('dBrand').textContent=t.brand;$('dOrder').textContent=t.order||'Not given';
   const fl=flag(t);$('dUpd').innerHTML=esc(rel(t.updatedAt))+(t.editedAt?` <span style="color:var(--mute);font-weight:400">· edited ${esc(rel(t.editedAt))}</span>`:'')+(fl?` <span class="flag">· ${esc(fl)}</span>`:'');
   const prev=t.ckey?S.tickets.filter(x=>x.ckey===t.ckey&&x.id!==t.id).sort((a,b)=>b.createdAt-a.createdAt):[];
   $('dHist').innerHTML=prev.length?`<div class="hist"><b>Other complaints from this customer (${prev.length})</b><div class="hlist">${prev.map(x=>`<button type="button" data-open="${esc(x.id)}"><span class="pill s-${esc(x.status)}">${esc(ST[x.status])}</span><b>${esc(x.id)}</b> ${esc(x.type)} · ${esc(rel(x.createdAt))}</button>`).join('')}</div></div>`:'';
@@ -964,7 +1102,7 @@ $('dNoteSave').onclick=()=>{if($('dNoteSave').disabled)return;const v=$('dNote')
   needName(async()=>{const t=cur();const extra=t&&t.status==='open'&&isSup()?{status:'working'}:{};$('dNoteSave').disabled=true;$('dNoteSave').textContent='Saving…';
     const ok=await change(extra,v,'note',false);$('dNoteSave').disabled=false;$('dNoteSave').textContent='Save update';if(ok){$('dNote').value='';delete S.drafts[t.id];$('drawer').close()}})};
 $('dCopy').onclick=async()=>{const t=cur();if(!t)return;const c=showContact(t);
-  const txt=`*${t.id}* · ${ST[t.status]}${t.priority==='urgent'?' · URGENT':''}\n${t.name} · ${t.channel}${c?' '+c:''}${t.order?' · Order '+t.order:''}\n${t.brand} · ${t.type}\nConcern: ${t.concern}\nRaised by: ${t.createdBy||'—'} · ${t.status==='resolved'?'Resolved by: '+(t.resolvedBy||'—'):t.assignee?'Assigned: '+t.assignee:'Not assigned'}${t.status==='resolved'&&t.resolution?'\nResolution: '+t.resolution:t.lastNote?'\nLatest: '+t.lastNote:''}${t.shotCount?'\nScreenshots: '+t.shotCount+' on the desk':''}`;
+  const txt=`*${t.id}* · ${ST[t.status]}${t.priority==='urgent'?' · URGENT':''}\n${t.name} · ${t.channel}${c?' '+c:''}${t.order?' · Order '+t.order:''}\n${t.brand} · ${t.type}\nConcern: ${t.concern}\nLogged: ${fmt(t.createdAt)} by ${raisedBy(t)} · ${t.status==='resolved'?'Resolved by: '+(t.resolvedBy||'—'):t.assignee?'Assigned: '+t.assignee:'Not assigned'}${t.status==='resolved'&&t.resolution?'\nResolution: '+t.resolution:t.lastNote?'\nLatest: '+t.lastNote:''}${t.shotCount?'\nScreenshots: '+t.shotCount+' on the desk':''}`;
   try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it in the group.')}catch(x){toast('Copy blocked by the browser')}};
 function ask(title,body,yes,word){return new Promise(res=>{$('cTitle').textContent=title;$('cBody').textContent=body;$('cYes').textContent=yes;const d=$('confirmDlg');
   $('cYes').className='btn '+(word||/delete|discard|remove/i.test(yes)?'dangerfill':'pri');$('cTypeWrap').hidden=!word;$('cType').value='';$('cYes').disabled=!!word;
@@ -986,6 +1124,25 @@ $('teamForm').onsubmit=async e=>{e.preventDefault();const v=canon($('teamIn').va
 $('teamDlg').onclick=async e=>{const b=e.target.closest('[data-rm]');if(!b)return;const nm=b.dataset.rm,k=b.dataset.k;
   if(!await ask('Remove '+nm+'?','They will no longer be suggested. Complaints already linked to them stay as they are.','Yes, remove'))return;
   const d={names:S.team.filter(n=>!(k==='names'&&n===nm)),raisers:S.raisers.filter(n=>!(k==='raisers'&&n===nm))};try{await S.store.setTeam(d)}catch(x){fail(x)}};
+
+/* ---------- agent report ---------- */
+function renderReport(){
+  const v=$('repWhen').value,d=new Date();d.setHours(0,0,0,0);if(v==='month')d.setDate(1);
+  const from=v==='all'?0:v==='today'||v==='month'?+d:+d-(v-1)*DAY,T=S.tickets.filter(t=>t.createdAt>=from),m=new Map();
+  const row=n=>{n=String(n||'').trim();const k=n.toLowerCase();if(!m.has(k))m.set(k,{n,h:0,r:0,o:0,ms:0});return m.get(k)};
+  const took=t=>Math.max(0,(t.resolvedAt||t.updatedAt)-t.createdAt);
+  S.team.forEach(row);
+  for(const t of T){
+    const res=t.status==='resolved',solver=res?t.resolvedBy||t.assignee:'';
+    for(const k of new Set([t.assignee,solver].map(x=>String(x||'').trim().toLowerCase()).filter(Boolean)))row(k===String(solver||'').trim().toLowerCase()?solver:t.assignee).h++;
+    if(solver){const x=row(solver);x.r++;x.ms+=took(t)}else if(!res&&t.assignee)row(t.assignee).o++;
+  }
+  const done=T.filter(t=>t.status==='resolved'),avg=done.length?dur(done.reduce((a,t)=>a+took(t),0)/done.length):'None yet';
+  $('repSum').innerHTML=[['Total complaints',T.length],['Resolved',done.length],['Pending',T.length-done.length],['Not assigned in 24h',T.filter(lateAssign).length],['Average resolving time',avg]].map(([l,n])=>`<div><dt>${l}</dt><dd>${esc(n)}</dd></div>`).join('');
+  const rows=[...m.values()].sort((a,b)=>b.r-a.r||b.h-a.h||a.n.localeCompare(b.n));
+  $('repRows').innerHTML=rows.length?rows.map(x=>`<tr><td><span>${av(x.n,'sm')}${esc(x.n)}</span></td><td data-l="Handled">${x.h}</td><td data-l="Resolved">${x.r}</td><td data-l="Pending now">${x.o}</td><td data-l="Average resolving time">${x.r?esc(dur(x.ms/x.r)):'None yet'}</td></tr>`).join(''):'<tr><td colspan="5">No agents yet. They appear here when a complaint is assigned.</td></tr>';
+}
+$('repBtn').onclick=()=>{renderReport();$('repDlg').showModal()};$('repWhen').onchange=renderReport;
 
 /* ---------- activity log (Akshay and Rohit) ---------- */
 const ACT={rows:[],more:false,n:0};
@@ -1018,8 +1175,9 @@ $('actRef').onclick=()=>loadAct();$('actMore').onclick=()=>loadAct(true);$('actW
 let actT;$('actQ').oninput=()=>{clearTimeout(actT);actT=setTimeout(()=>loadAct(),300)};
 $('actList').onclick=e=>{const b=e.target.closest('[data-open]');if(b){$('actDlg').close();openTicket(b.dataset.open)}};
 
+const inside=()=>document.documentElement.classList.contains('inside');
 document.addEventListener('keydown',e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return;
+  if(!inside()||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return;
   if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return;
   if(e.key==='n'||e.key==='N'){e.preventDefault();if(!$('newBtn').disabled)openNew()}
   else if(e.key==='/'){e.preventDefault();$('q').focus()}
@@ -1046,11 +1204,12 @@ function start(store,note,sample){
   store.subTeam(d=>{S.team=d.names;S.raisers=d.raisers;renderFilters();if($('teamDlg').open)renderTeam();if(S.openId)fillDetail()});
 }
 $('fDrop').querySelector('.ic').innerHTML=svg(IC.img,22);
-setTimeout(()=>{if(!(S.me&&S.role)&&!document.querySelector('dialog[open]'))openName()},400);
 renderMe();renderFilters();renderAll();
-setInterval(()=>{if(S.loaded){renderTabs();renderList();renderGreet()}},60000);
+setInterval(()=>{if(S.loaded){renderTabs();renderAlerts();renderList();renderGreet()}},60000);
 if(window.claude&&window.claude.use){
+  document.documentElement.classList.add('inside');
   (async()=>{
+    if(!(S.me&&S.role))setTimeout(openName,400);
     const db=await window.claude.use('db').catch(()=>null);
     if(!db)return start(localStore(),'Shared storage is not available right now, so complaints are only saved in this browser.',false);
     start(dbStore(db));
@@ -1062,19 +1221,32 @@ if(window.claude&&window.claude.use){
     }
   })();
 }else{
-  (async()=>{
-    let wrong=false;
-    for(;;){
-      try{await api('ping');break}
-      catch(e){
-        if(e.code==='locked'){CODE=await askCode(wrong&&CODE);wrong=true;try{localStorage.setItem('pp-code',CODE)}catch(x){}continue}
-        if(e.code==='no_db'){$('noticeTxt').textContent='The database is not connected, so nothing can be saved. Check Neon in Vercel.';$('notice').hidden=false;await new Promise(r=>setTimeout(r,10000));continue}
-        if(e.code==='no_api'||location.protocol==='file:')return start(localStore(),'Preview mode: entries are saved only in this browser. On the live site, both teams share them.',true);
-        $('noticeTxt').textContent='Could not reach the server. Trying again…';$('notice').hidden=false;await new Promise(r=>setTimeout(r,4000));
-      }
-    }
+  /* First window: customer, or team with the access code. A code that worked on this device is remembered, so the team taps once. */
+  const say=(m)=>{$('eCode').textContent=m||''};
+  const why=e=>e.code==='locked'?'That code is not right. Try again.':e.code==='slow'?e.message:e.code==='no_db'?'The database is not connected. Check Neon in Vercel.':'Could not reach the server. Check your internet and try again.';
+  const showForm=(on,msg)=>{$('gPick').hidden=on;$('gForm').hidden=!on;say(msg);if(on){$('codeIn').value='';$('codeIn').focus()}else $('gTeam').focus()};
+  const openDesk=store=>{
+    try{sessionStorage.setItem('pp-in','1')}catch(e){}
+    document.documentElement.classList.add('inside');scrollTo(0,0);
+    if(store)return start(store,'Preview mode: entries are saved only in this browser. On the live site, both teams share them.');
     $('notice').hidden=true;S.assets=apiAssets;start(apiStore());
     if(!(S.me&&S.role)&&!document.querySelector('dialog[open]'))setTimeout(openName,100);
+  };
+  const tryCode=async()=>{try{await api('ping');openDesk();return null}catch(e){if(e.code==='no_api'||location.protocol==='file:'){openDesk(localStore());return null}return e}};
+  $('gTeam').onclick=async()=>{const b=$('gTeam');if(b.getAttribute('aria-busy')==='true')return;if(!CODE)return showForm(true);
+    b.setAttribute('aria-busy','true');const e=await tryCode();b.removeAttribute('aria-busy');if(e)showForm(true,e.code==='locked'?'':why(e))};
+  $('gBack').onclick=()=>showForm(false);
+  $('codeIn').oninput=()=>say('');
+  $('gForm').onsubmit=async e=>{e.preventDefault();const v=$('codeIn').value.trim();if(!v){say('Enter the code');$('codeIn').focus();return}
+    CODE=v;$('gGo').disabled=true;const x=await tryCode();$('gGo').disabled=false;
+    if(!x){try{localStorage.setItem('pp-code',v)}catch(y){}return}
+    say(why(x));$('codeIn').select()};
+  if(inside())(async()=>{
+    for(;;){
+      const e=await tryCode();if(!e)return;
+      if(e.code==='locked'||e.code==='slow'){try{sessionStorage.removeItem('pp-in')}catch(x){}document.documentElement.classList.remove('inside');return showForm(true,why(e))}
+      $('noticeTxt').textContent=e.code==='no_db'?'The database is not connected, so nothing can be saved. Check Neon in Vercel.':'Could not reach the server. Trying again…';$('notice').hidden=false;await new Promise(r=>setTimeout(r,4000));
+    }
   })();
 }
 }

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raise your concern · Peeperly</title>
+<meta name="description" content="Something not right with your Peeperly order? Tell us here. Our team will call or message you within 24 to 48 hours.">
+<meta property="og:title" content="Raise your concern · Peeperly">
+<meta property="og:description" content="Tell us what went wrong. Our team will call or message you within 24 to 48 hours.">
+<meta name="theme-color" content="#43182f">
+<link rel="preload" href="/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/cormorant-italic.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Jakarta;src:url(/fonts/jakarta.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Cormorant;src:url(/fonts/cormorant-italic.woff2) format("woff2");font-weight:300 700;font-style:italic;font-display:swap}
+:root{color-scheme:light;--port:#43182f;--port2:#5c2c45;--blush:#f5cfd8;--ink:#25121c;--mute:#6f5a65;--line:#d9ccd2;--soft:#f8f2f4;--bad:#b3132b;
+--f:Jakarta,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--d:Cormorant,"Times New Roman",serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--port);color:var(--ink);font:500 16px/1.55 var(--f);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--port2);outline-offset:3px}
+.page{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr}
+.side{color:#fff;padding:20px 20px 30px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{display:block;height:46px;width:auto;filter:invert(1) contrast(1.3);mix-blend-mode:screen}
+.logoT{font-weight:700;letter-spacing:.16em;font-size:17px}
+.back{color:var(--blush);font-size:14px;font-weight:600;text-underline-offset:4px;padding:10px 0}
+.side :focus-visible{outline-color:var(--blush)}
+h1{font:italic 600 clamp(44px,12vw,58px)/1 var(--d);letter-spacing:-.015em;margin:24px 0 0;text-wrap:balance}
+.lead{margin:14px 0 0;color:#f3dfe6;max-width:36ch;font-size:16px}
+.sheet{background:#fff;border-radius:26px 26px 0 0;padding:28px 20px 40px}
+.in{max-width:560px;margin:0 auto}
+form{display:grid;gap:24px}
+label.l,.l{display:block;font-weight:700;font-size:15px;margin-bottom:8px}
+.opt{font-weight:500;color:var(--mute);font-size:14px}
+.box{width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:12px 16px;font-size:16px}
+.box::placeholder{color:#8a7680}
+.box:focus{outline:none;border-color:var(--port2);box-shadow:0 0 0 4px rgb(92 44 69/.14)}
+textarea.box{min-height:148px;resize:vertical;line-height:1.55;display:block}
+.tel{position:relative}
+.tel span{position:absolute;left:16px;top:0;height:52px;display:flex;align-items:center;font-weight:600;color:var(--mute);pointer-events:none}
+.tel .box{padding-left:58px}
+.box[aria-invalid=true]{border-color:var(--bad)}
+.err{color:var(--bad);font-size:14px;font-weight:600;margin-top:7px}
+.err:empty{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:0 14px;font-size:15px;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--port);border-color:var(--port);color:#fff}
+.ph{display:grid;grid-template-columns:repeat(3,minmax(0,104px));gap:10px}
+.ph>*{aspect-ratio:1;border-radius:14px;overflow:hidden;position:relative}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.add{border:1.5px dashed #b79fab;background:var(--soft);font-weight:700;font-size:14px;display:grid;place-content:center;justify-items:center;gap:4px;color:var(--port2)}
+.rm{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:none;display:grid;place-items:center}
+.rm i{width:26px;height:26px;border-radius:50%;background:rgb(37 18 28/.82);color:#fff;display:grid;place-items:center;font-style:normal;font-size:16px;line-height:1}
+.go{min-height:56px;border:0;border-radius:16px;background:var(--port);color:#fff;font-weight:700;font-size:17px;width:100%}
+.go:disabled{opacity:.6;cursor:progress}
+.after{margin:0;color:var(--mute);font-size:14px;text-align:center}
+.warn{background:#fdf0f2;border:1.5px solid #ecc0c9;color:#7d0f20;border-radius:14px;padding:13px 16px;font-weight:600;font-size:15px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+/* sent */
+.done h2{font:italic 600 clamp(38px,10vw,50px)/1.05 var(--d);letter-spacing:-.01em;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+.done p{margin:14px 0 0;font-size:17px;max-width:44ch}
+.stub{margin:26px 0 0;background:var(--blush);color:var(--port);border-radius:20px;padding:20px 22px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.stub span{display:block;font-size:14px;font-weight:600}
+.stub b{display:block;font-size:26px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.stub button{min-height:44px;border:0;border-radius:12px;background:var(--port);color:#fff;font-weight:700;font-size:15px;padding:0 18px}
+.more{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.more>*{min-height:50px;border-radius:14px;padding:0 20px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;border:1.5px solid var(--line);background:#fff;text-decoration:none;color:var(--ink)}
+@media(hover:hover){.chips button:not([aria-pressed=true]):hover,.more>*:hover{border-color:var(--port2)}.go:not(:disabled):hover,.stub button:hover{background:var(--port2)}.add:hover{border-color:var(--port2)}}
+@media(max-width:899px){.sent .side h1,.sent .lead{display:none}.sent .side{padding-bottom:22px}}
+@media(min-width:900px){
+ .page{grid-template:1fr/minmax(360px,5fr) 7fr}
+ .side{padding:36px 48px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+ h1{font-size:clamp(64px,6.4vw,92px);margin-top:auto}
+ .lead{font-size:18px;margin:20px 0 auto}
+ .logo{height:54px}
+ .sheet{border-radius:0;padding:56px 48px 72px}
+}
+@media(prefers-reduced-motion:no-preference){.done{animation:up .5s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{opacity:0;translate:0 14px}}.go,.chips button{transition:background-color .15s,border-color .15s,color .15s}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="side">
+    <div class="top">
+      <img class="logo" src="https://cdn.shopify.com/s/files/1/0565/7214/9957/files/03_39245787-6c00-474d-bfa5-6ab6b32d5de5.png?v=1643698931" alt="Peeperly" onerror="this.outerHTML='<span class=&quot;logoT&quot;>PEEPERLY</span>'">
+      <a class="back" href="/">Back</a>
+    </div>
+    <h1>Raise your concern</h1>
+    <p class="lead">Tell us what went wrong. Our team will call or message you within 24 to 48 hours.</p>
+  </header>
+  <main class="sheet"><div class="in">
+    <form id="form" novalidate>
+      <div class="warn" id="warn" role="alert" tabindex="-1" hidden></div>
+      <div><label class="l" for="name">Your name</label>
+        <input class="box" id="name" maxlength="60" autocomplete="name" enterkeyhint="next" aria-describedby="eName"><div class="err" id="eName"></div></div>
+      <div><label class="l" for="phone">Mobile number</label>
+        <div class="tel"><span aria-hidden="true">+91</span><input class="box" id="phone" type="tel" inputmode="numeric" maxlength="18" autocomplete="tel" enterkeyhint="next" aria-describedby="ePhone"></div><div class="err" id="ePhone"></div></div>
+      <div><label class="l" for="order">Order ID <span class="opt">(optional)</span></label>
+        <input class="box" id="order" maxlength="30" autocomplete="off" enterkeyhint="next" placeholder="#1234"></div>
+      <div><span class="l" id="typeL">What is it about? <span class="opt">(optional)</span></span>
+        <div class="chips" id="type" role="group" aria-labelledby="typeL"></div></div>
+      <div><label class="l" for="concern">Your concern</label>
+        <textarea class="box" id="concern" maxlength="3000" placeholder="What happened, and what would you like us to do?" aria-describedby="eConcern"></textarea><div class="err" id="eConcern"></div></div>
+      <div><span class="l">Photos <span class="opt">(optional, up to 3)</span></span>
+        <div class="ph" id="ph"></div><input type="file" id="files" accept="image/*" multiple hidden><div class="err" id="ePh" role="status"></div></div>
+      <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" tabindex="-1" autocomplete="off"></div>
+      <button class="go" id="go" type="submit">Send my concern</button>
+      <p class="after">We will use your number to contact you about this concern.</p>
+    </form>
+    <section class="done" id="done" tabindex="-1" hidden>
+      <h2 id="dT"></h2>
+      <p id="dP"></p>
+      <div class="stub"><div><span>Your complaint number</span><b id="dId"></b></div><button type="button" id="copy">Copy</button></div>
+      <p id="dPh" hidden></p>
+      <div class="more"><a href="https://peeperly.in">Go to peeperly.in</a><button type="button" id="again">Raise another concern</button></div>
+    </section>
+  </div></main>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const TYPES=['Not delivered / late','Damaged','Wrong item','Return / exchange','Refund','Payment / COD','Product question','Other'];
+let type='',photos=[],sending=false;
+$('type').innerHTML=TYPES.map(t=>`<button type="button" data-v="${t}" aria-pressed="false">${t}</button>`).join('');
+$('type').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;type=type===b.dataset.v?'':b.dataset.v;for(const x of $('type').children)x.setAttribute('aria-pressed',x.dataset.v===type)};
+
+const phoneOf=v=>{let d=String(v).replace(/\D/g,'');if(d.length>10&&d[0]==='0')d=d.replace(/^0+/,'');if(d.length===12&&d.startsWith('91'))d=d.slice(2);return/^[6-9]\d{9}$/.test(d)?d:''};
+const nice=p=>p.slice(0,5)+'\u00a0'+p.slice(5);
+const F={name:['name','eName'],phone:['phone','ePhone'],concern:['concern','eConcern']};
+function mark(k,msg){const[i,e]=F[k];$(e).textContent=msg||'';msg?$(i).setAttribute('aria-invalid','true'):$(i).removeAttribute('aria-invalid')}
+for(const k in F)$(F[k][0]).addEventListener('input',()=>mark(k,''));
+
+/* photos: shrunk on the phone, so they send fast on mobile data */
+function draw(){
+  $('ph').innerHTML=photos.map((p,i)=>`<div><img src="${p}" alt="Photo ${i+1}"><button type="button" class="rm" data-i="${i}" aria-label="Remove photo ${i+1}"><i>×</i></button></div>`).join('')
+   +(photos.length<3?'<button type="button" class="add" id="add"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Add</button>':'');
+}
+$('ph').onclick=e=>{const r=e.target.closest('[data-i]');if(r){photos.splice(+r.dataset.i,1);$('ePh').textContent='';draw();return}if(e.target.closest('#add'))$('files').click()};
+const load=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('not an image'))};i.src=u});
+async function shrink(f){
+  const i=await load(f);
+  for(const[m,q]of[[1280,.72],[1024,.62],[800,.55]]){
+    const r=Math.min(1,m/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(i.naturalWidth*r));c.height=Math.max(1,Math.round(i.naturalHeight*r));
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);
+    const d=c.toDataURL('image/jpeg',q);if(d.length<1.1e6)return d}
+  throw new Error('too large');
+}
+$('files').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';$('ePh').textContent='';let bad=0;
+  for(const f of files.slice(0,3-photos.length)){try{photos.push(await shrink(f));draw()}catch(x){bad++}}
+  if(bad)$('ePh').textContent='That photo could not be opened. Try a JPG or a screenshot.';
+};
+draw();
+
+function warn(m){$('warn').textContent=m;$('warn').hidden=!m;if(m){$('warn').scrollIntoView({block:'center'});$('warn').focus({preventScroll:true})}}
+$('form').onsubmit=async e=>{
+  e.preventDefault();if(sending)return;warn('');
+  const name=$('name').value.trim(),phone=phoneOf($('phone').value),concern=$('concern').value.trim();
+  mark('name',name.length<2?'Enter your name':'');mark('phone',phone?'':'Enter a 10-digit mobile number');mark('concern',concern.length<5?'Tell us what went wrong':'');
+  const first=$('form').querySelector('[aria-invalid=true]');if(first){first.focus();return}
+  if(navigator.onLine===false)return warn('You are offline. Connect to the internet and tap send again. What you typed is still here.');
+  sending=true;$('go').disabled=true;$('go').textContent='Sending…';
+  try{
+    const r=await fetch('/api/customer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,concern,type,order:$('order').value,photos,website:$('website').value})});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.id)return sent(j,name,phone);
+    if(j.errors){for(const k in j.errors)if(F[k])mark(k,j.errors[k]);const f=$('form').querySelector('[aria-invalid=true]');if(f)f.focus()}
+    else warn(r.status===429&&j.error?j.error:'This could not be sent. Please try again in a minute. What you typed is still here.');
+  }catch(x){warn('This could not be sent. Check your internet and tap send again. What you typed is still here.')}
+  finally{sending=false;$('go').disabled=false;$('go').textContent='Send my concern'}
+};
+function sent(j,name,phone){
+  $('dT').textContent='We have got it, '+name.split(/\s+/)[0]+'.';
+  $('dP').textContent='Our team will call or message you on '+nice(phone)+' within 24 to 48 hours.';
+  $('dId').textContent=j.id;
+  const lost=photos.length-(j.photos||0);$('dPh').hidden=lost<=0;$('dPh').textContent='Your concern is saved, but '+(lost===1?'a photo':'the photos')+' could not be added. Our team will ask for '+(lost===1?'it':'them')+' if needed.';
+  document.body.classList.add('sent');$('form').hidden=true;$('done').hidden=false;scrollTo(0,0);$('done').focus({preventScroll:true});
+}
+$('copy').onclick=async()=>{const t=$('dId').textContent;try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied'}catch(x){const s=getSelection(),r=document.createRange();r.selectNodeContents($('dId'));s.removeAllRanges();s.addRange(r);$('copy').textContent='Selected'}setTimeout(()=>{$('copy').textContent='Copy'},2000)};
+$('again').onclick=()=>{$('order').value='';$('concern').value='';type='';photos=[];draw();for(const x of $('type').children)x.setAttribute('aria-pressed','false');document.body.classList.remove('sent');$('done').hidden=true;$('form').hidden=false;scrollTo(0,0);$('concern').focus()};
+}
+</script>
+</body>
+</html>
