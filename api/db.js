@@ -32,13 +32,14 @@ export default async function handler(req, res) {
         const [r] = await sql`WITH s AS (SELECT pg_snapshot_xmin(pg_current_snapshot())::text::bigint AS x),
             f AS (SELECT s.x, CASE WHEN ${since}::bigint > s.x THEN 0 ELSE ${since}::bigint END AS since FROM s)
           SELECT f.x::text AS x, f.since = 0 AS "full",
-            (SELECT COALESCE(jsonb_agg(k.data || jsonb_build_object('id', k.id)), '[]'::jsonb) FROM pp_tickets k WHERE k.xmin::text::bigint >= f.since) AS rows,
+            (SELECT COALESCE(jsonb_agg(k.data || jsonb_build_object('id', k.id)), '[]'::jsonb) FROM pp_tickets k WHERE k.xmin::text::bigint >= f.since AND k.data->>'hidden' IS NULL) AS rows,
+            (SELECT jsonb_agg(k.id) FROM pp_tickets k WHERE f.since > 0 AND k.xmin::text::bigint >= f.since AND k.data->>'hidden' IS NOT NULL) AS gone,
             (SELECT c.data FROM pp_config c WHERE c.key = 'team' AND c.xmin::text::bigint >= f.since) AS team
           FROM f`;
-        return res.json({ x: r.x, full: r.full, rows: r.rows, team: r.team || (r.full ? { names: [], raisers: [] } : undefined) });
+        return res.json({ x: r.x, full: r.full, rows: r.rows, gone: r.gone || undefined, team: r.team || (r.full ? { names: [], raisers: [] } : undefined) });
       }
       if (op === 'tickets') {
-        const rows = await sql`SELECT id, data FROM pp_tickets`;
+        const rows = await sql`SELECT id, data FROM pp_tickets WHERE data->>'hidden' IS NULL`;
         return res.json(rows.map((r) => ({ ...r.data, id: r.id })));
       }
       if (op === 'team') {
@@ -58,7 +59,7 @@ export default async function handler(req, res) {
             UNION ALL
             SELECT id, t, ticket_id, who, '' AS via, kind, text FROM pp_events
           ) a LEFT JOIN pp_tickets k ON k.id = a.ticket_id
-          WHERE (a.t < ${bt}::bigint OR (a.t = ${bt}::bigint AND a.id < ${bid}::text))
+          WHERE k.data->>'hidden' IS NULL AND (a.t < ${bt}::bigint OR (a.t = ${bt}::bigint AND a.id < ${bid}::text))
             AND (${who}::text = '' OR lower(a.who) = ${who}::text OR lower(a.via) = ${who}::text)
             AND (a.ticket_id ILIKE ${like}::text OR COALESCE(k.data->>'name', '') ILIKE ${like}::text OR a.text ILIKE ${like}::text)
           ORDER BY a.t DESC, a.id DESC LIMIT 101`;

@@ -716,8 +716,9 @@ function apiStore(){
       const r=await api('sync',{since}),first=since==='0';since=r.x;
       if(r.full)all.clear();
       for(const t of r.rows)all.set(t.id,t);
+      for(const id of r.gone||[])all.delete(id);
       if(r.team)teamSubs.forEach(cb=>cb({names:(r.team.names||[]).slice(),raisers:(r.team.raisers||[]).slice()}));
-      if(r.rows.length||first){tSubs.forEach(([cb])=>cb([...all.values()],{fromCache:false}));if(!first)r.rows.forEach(t=>{bump(t.id);setTimeout(()=>bump(t.id),2500)})}
+      if(r.rows.length||r.gone||first){tSubs.forEach(([cb])=>cb([...all.values()],{fromCache:false}));if(!first)r.rows.forEach(t=>{bump(t.id);setTimeout(()=>bump(t.id),2500)})}
       if(fails>2)$('notice').hidden=true;fails=0;
     }while(again)})().catch(e=>{if(++fails>2){$('noticeTxt').textContent=e.code==='locked'?'The team access code has changed. Reload the page and enter the new code.':'Live updates have stopped. Trying again…';$('notice').hidden=false}throw e}).finally(()=>{busy=null});
     return busy;

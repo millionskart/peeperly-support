@@ -69,7 +69,7 @@ export default async function handler(req, res) {
     const now = Date.now();
 
     // Same person, same words, within 10 minutes: a double tap or a retry on weak internet.
-    const twin = await sql`SELECT id, data->>'shotCount' AS n FROM pp_tickets WHERE data->>'source' = 'customer' AND data->>'contact' = ${phone}
+    const twin = await sql`SELECT id, data->>'shotCount' AS n FROM pp_tickets WHERE data->>'source' = 'customer' AND data->>'hidden' IS NULL AND data->>'contact' = ${phone}
       AND data->>'concern' = ${concern} AND (data->>'createdAt')::numeric > ${now - 600e3}::numeric LIMIT 1`;
     if (twin.length) return res.json({ id: twin[0].id, photos: Number(twin[0].n) || 0, repeat: true });
 
