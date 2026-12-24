@@ -26,6 +26,17 @@ export default async function handler(req, res) {
 
     if (req.method === 'GET') {
       if (op === 'ping') return res.json({ ok: true });
+      if (op === 'sync') {
+        // Only rows written since the caller's last sync. The snapshot number makes sure a row saved in between is sent next time, never skipped.
+        const since = /^\d{1,18}$/.test(String(req.query.since || '')) ? String(req.query.since) : '0';
+        const [r] = await sql`WITH s AS (SELECT pg_snapshot_xmin(pg_current_snapshot())::text::bigint AS x),
+            f AS (SELECT s.x, CASE WHEN ${since}::bigint > s.x THEN 0 ELSE ${since}::bigint END AS since FROM s)
+          SELECT f.x::text AS x, f.since = 0 AS "full",
+            (SELECT COALESCE(jsonb_agg(k.data || jsonb_build_object('id', k.id)), '[]'::jsonb) FROM pp_tickets k WHERE k.xmin::text::bigint >= f.since) AS rows,
+            (SELECT c.data FROM pp_config c WHERE c.key = 'team' AND c.xmin::text::bigint >= f.since) AS team
+          FROM f`;
+        return res.json({ x: r.x, full: r.full, rows: r.rows, team: r.team || (r.full ? { names: [], raisers: [] } : undefined) });
+      }
       if (op === 'tickets') {
         const rows = await sql`SELECT id, data FROM pp_tickets`;
         return res.json(rows.map((r) => ({ ...r.data, id: r.id })));

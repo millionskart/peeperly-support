@@ -18,7 +18,8 @@
 5. Settings → Domains → add `support.millionskart.com`, then in GoDaddy add a CNAME `support` → `cname.vercel-dns.com`.
 
 ## How data flows
-- Every screen refreshes every 4 seconds, so both teams see new complaints, updates and resolutions without reloading.
+- Every open screen asks for changes every 6 seconds and receives only the complaints that changed. Left alone it slows to 20, then 60 seconds, and rests after 30 minutes until someone touches the page. This keeps a full team inside the free Neon and Vercel limits.
+- Functions run in Singapore (`vercel.json`), next to the database.
 - Screenshots are resized to 1600px JPG before upload (Neon free plan has 0.5 GB).
 - If the server or database cannot be reached, the page says so and keeps trying. Nothing is saved privately in one browser.
 

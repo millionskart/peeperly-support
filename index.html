@@ -19,6 +19,7 @@ try{if(sessionStorage.getItem('pp-in')&&localStorage.getItem('pp-code'))document
 --dOpen:light-dark(#e5222f,#ff5a52);--dWork:light-dark(#f08300,#ff9f0a);--dDone:light-dark(#1f9d47,#32d15c);--open:light-dark(#ad0f1b,#ff8f88);--work:light-dark(#8a4a00,#ffb95c);--done:light-dark(#11692b,#5fdc82);--warn:light-dark(#d70015,#ff6961);
 --r:18px;--f:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;
 --sh:0 1px 2px rgb(0 0 0/.04);--sh2:0 2px 6px rgb(0 0 0/.04),0 18px 40px -14px rgb(0 0 0/.18)}
+@supports not (color:light-dark(#000,#fff)){:root{color-scheme:light;--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--soft:#f5f5f7;--track:#e8e8ed;--pri:#1d1d1f;--priInk:#fff;--warn:#d70015;--dOpen:#e5222f;--dWork:#f08300;--dDone:#1f9d47;--open:#ad0f1b;--work:#8a4a00;--done:#11692b}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -705,41 +706,54 @@ async function api(op,q={},body,path='/api/db'){
   return j;
 }
 function apiStore(){
-  const tSubs=[],teamSubs=[],lists=new Map();let lastT='',lastTeam='';
+  const tSubs=[],teamSubs=[],lists=new Map(),all=new Map();
+  let since='0',busy=null,again=false,used=Date.now(),tried=0,fails=0;
   const vis=()=>document.visibilityState==='visible';
-  async function pullT(){const rows=await api('tickets');const s=JSON.stringify(rows);if(s!==lastT){lastT=s;tSubs.forEach(([cb])=>cb(rows,{fromCache:false}))}}
-  async function pullTeam(){const d=await api('team');const s=JSON.stringify(d);if(s!==lastTeam){lastTeam=s;teamSubs.forEach(cb=>cb({names:d.names.slice(),raisers:d.raisers.slice()}))}}
-  const refresh=()=>{pullT().catch(()=>{})};
-  setInterval(()=>{if(vis())pullT().catch(()=>{})},4000);
-  setInterval(()=>{if(vis())pullTeam().catch(()=>{})},20000);
-  document.addEventListener('visibilitychange',()=>{if(vis()){refresh();pullTeam().catch(()=>{});lists.forEach(f=>f().catch(()=>{}))}});
+  /* One small request brings only the complaints that changed since the last one. */
+  function sync(){
+    if(busy){again=true;return busy}
+    busy=(async()=>{do{again=false;tried=Date.now();
+      const r=await api('sync',{since}),first=since==='0';since=r.x;
+      if(r.full)all.clear();
+      for(const t of r.rows)all.set(t.id,t);
+      if(r.team)teamSubs.forEach(cb=>cb({names:(r.team.names||[]).slice(),raisers:(r.team.raisers||[]).slice()}));
+      if(r.rows.length||first){tSubs.forEach(([cb])=>cb([...all.values()],{fromCache:false}));if(!first)r.rows.forEach(t=>{bump(t.id);setTimeout(()=>bump(t.id),2500)})}
+      if(fails>2)$('notice').hidden=true;fails=0;
+    }while(again)})().catch(e=>{if(++fails>2){$('noticeTxt').textContent=e.code==='locked'?'The team access code has changed. Reload the page and enter the new code.':'Live updates have stopped. Trying again…';$('notice').hidden=false}throw e}).finally(()=>{busy=null});
+    return busy;
+  }
+  const refresh=()=>{sync().catch(()=>{})};
+  /* In use: every 6 seconds. Left alone: every 20, then every 60. After 30 minutes it rests until someone touches the page. */
+  const gap=()=>{const idle=Date.now()-used;return idle<12e4?6e3:idle<6e5?2e4:idle<18e5?6e4:Infinity};
+  setInterval(()=>{if(vis()&&Date.now()-tried>=gap())refresh()},1000);
+  for(const ev of['pointerdown','pointermove','keydown','wheel','touchstart'])addEventListener(ev,()=>{used=Date.now()},{passive:true,capture:true});
+  document.addEventListener('visibilitychange',()=>{if(vis()){used=Date.now();refresh();lists.forEach(f=>f().catch(()=>{}))}});
   function subList(op,id,cb){
     let last='',dead=false;const k=op+'|'+id;
     const pull=async()=>{const rows=await api(op,{id});if(dead)return;const s=JSON.stringify(rows);if(s!==last){last=s;cb(rows)}};
-    lists.set(k,pull);pull().catch(()=>{});
-    const iv=setInterval(()=>{if(vis())pull().catch(()=>{})},5000);
-    return()=>{dead=true;clearInterval(iv);if(lists.get(k)===pull)lists.delete(k)};
+    lists.set(k,pull);pull().catch(()=>setTimeout(()=>{if(!dead)pull().catch(()=>{})},3000));
+    return()=>{dead=true;if(lists.get(k)===pull)lists.delete(k)};
   }
-  const bump=(op,id)=>{const f=lists.get(op+'|'+id);if(f)f().catch(()=>{})};
+  const bump=(id,ops=['log','shots'])=>ops.forEach(op=>{const f=lists.get(op+'|'+id);if(f)f().catch(()=>{})});
   const post=async(op,body,after)=>{const r=await api(op,{},body);after&&after();return r};
   return{
     mode:'db',
-    subTickets(cb,err){tSubs.push([cb,err]);pullT().catch(e=>err&&err(e));return()=>{}},
-    subTeam(cb){teamSubs.push(cb);pullTeam().catch(()=>{});return()=>{}},
+    subTickets(cb,err){tSubs.push([cb,err]);setTimeout(()=>sync().catch(e=>err&&err(e)));return()=>{}},
+    subTeam(cb){teamSubs.push(cb);return()=>{}},
     exists:async id=>(await api('exists',{id})).exists,
     set:(id,t)=>post('set',{id,t},refresh),
     patch:(id,f)=>post('patch',{id,f},refresh),
-    edit:(id,f)=>post('edit',{id,f,role:S.role},()=>{refresh();bump('log',id)}),
+    edit:(id,f)=>post('edit',{id,f,role:S.role},()=>{refresh();bump(id,['log'])}),
     opened:id=>post('opened',{id}),
     renamed:(from,role)=>post('renamed',{from,role}),
-    join:(name,which)=>post('join',{name,which},()=>pullTeam().catch(()=>{})),
+    join:(name,which)=>post('join',{name,which},refresh),
     activity:q=>api('activity',q),
     subLog:(id,cb)=>subList('log',id,cb),
-    addLog:(id,n)=>post('addLog',{id,n},()=>bump('log',id)),
+    addLog:(id,n)=>post('addLog',{id,n},()=>bump(id,['log'])),
     subShots:(id,cb)=>subList('shots',id,cb),
-    addShot:(id,s)=>post('addShot',{id,n:s},()=>bump('shots',id)),
-    delShot:(id,sid)=>post('delShot',{id,sid},()=>bump('shots',id)),
-    setTeam:doc=>post('setTeam',{names:doc.names,raisers:doc.raisers},()=>{lastTeam='';pullTeam().catch(()=>{})})
+    addShot:(id,s)=>post('addShot',{id,n:s},()=>bump(id,['shots'])),
+    delShot:(id,sid)=>post('delShot',{id,sid},()=>bump(id,['shots'])),
+    setTeam:doc=>post('setTeam',{names:doc.names,raisers:doc.raisers},refresh)
   }
 }
 const apiAssets={max:1600,q:.82,prefix:'/api/img?id=',
@@ -1200,7 +1214,7 @@ function start(store,note,sample){
     if(!meta||meta.fromCache===false)clearTimeout(timer);
     S.tickets=rows.map(fix);S.loaded=true;
     renderFilters();renderAll();
-  },()=>{clearTimeout(timer);S.loaded=true;renderList();toast('Could not load complaints. Reload the page.')});
+  },()=>{clearTimeout(timer);const m=$('loadMsg');if(m)m.textContent='Could not load complaints. Trying again…'});
   store.subTeam(d=>{S.team=d.names;S.raisers=d.raisers;renderFilters();if($('teamDlg').open)renderTeam();if(S.openId)fillDetail()});
 }
 $('fDrop').querySelector('.ic').innerHTML=svg(IC.img,22);
