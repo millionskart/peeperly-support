@@ -46,6 +46,7 @@ textarea.box{min-height:148px;resize:vertical;line-height:1.55;display:block}
 .box[aria-invalid=true]{border-color:var(--bad)}
 .err{color:var(--bad);font-size:14px;font-weight:600;margin-top:7px}
 .err:empty{display:none}
+.tip{margin:7px 0 0;color:var(--mute);font-size:14px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:0 14px;font-size:15px;font-weight:600}
 .chips button[aria-pressed=true]{background:var(--port);border-color:var(--port);color:#fff}
@@ -99,8 +100,8 @@ textarea.box{min-height:148px;resize:vertical;line-height:1.55;display:block}
         <input class="box" id="name" maxlength="60" autocomplete="name" enterkeyhint="next" aria-describedby="eName"><div class="err" id="eName"></div></div>
       <div><label class="l" for="phone">Mobile number</label>
         <div class="tel"><span aria-hidden="true">+91</span><input class="box" id="phone" type="tel" inputmode="numeric" maxlength="18" autocomplete="tel" enterkeyhint="next" aria-describedby="ePhone"></div><div class="err" id="ePhone"></div></div>
-      <div><label class="l" for="order">Order ID <span class="opt">(optional)</span></label>
-        <input class="box" id="order" maxlength="30" autocomplete="off" enterkeyhint="next" placeholder="#1234"></div>
+      <div><label class="l" for="order">Order ID</label>
+        <input class="box" id="order" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="next" placeholder="PE-123456" aria-describedby="hOrder eOrder"><div class="err" id="eOrder"></div><p class="tip" id="hOrder">You will find it in your order confirmation.</p></div>
       <div><span class="l" id="typeL">What is it about? <span class="opt">(optional)</span></span>
         <div class="chips" id="type" role="group" aria-labelledby="typeL"></div></div>
       <div><label class="l" for="concern">Your concern</label>
@@ -129,8 +130,9 @@ $('type').innerHTML=TYPES.map(t=>`<button type="button" data-v="${t}" aria-press
 $('type').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;type=type===b.dataset.v?'':b.dataset.v;for(const x of $('type').children)x.setAttribute('aria-pressed',x.dataset.v===type)};
 
 const phoneOf=v=>{let d=String(v).replace(/\D/g,'');if(d.length>10&&d[0]==='0')d=d.replace(/^0+/,'');if(d.length===12&&d.startsWith('91'))d=d.slice(2);return/^[6-9]\d{9}$/.test(d)?d:''};
+const okOrder=v=>v.length>=3&&/\d/.test(v);
 const nice=p=>p.slice(0,5)+'\u00a0'+p.slice(5);
-const F={name:['name','eName'],phone:['phone','ePhone'],concern:['concern','eConcern']};
+const F={name:['name','eName'],phone:['phone','ePhone'],order:['order','eOrder'],concern:['concern','eConcern']};
 function mark(k,msg){const[i,e]=F[k];$(e).textContent=msg||'';msg?$(i).setAttribute('aria-invalid','true'):$(i).removeAttribute('aria-invalid')}
 for(const k in F)$(F[k][0]).addEventListener('input',()=>mark(k,''));
 
@@ -160,13 +162,13 @@ draw();
 function warn(m){$('warn').textContent=m;$('warn').hidden=!m;if(m){$('warn').scrollIntoView({block:'center'});$('warn').focus({preventScroll:true})}}
 $('form').onsubmit=async e=>{
   e.preventDefault();if(sending)return;warn('');
-  const name=$('name').value.trim(),phone=phoneOf($('phone').value),concern=$('concern').value.trim();
-  mark('name',name.length<2?'Enter your name':'');mark('phone',phone?'':'Enter a 10-digit mobile number');mark('concern',concern.length<5?'Tell us what went wrong':'');
+  const name=$('name').value.trim(),phone=phoneOf($('phone').value),order=$('order').value.trim(),concern=$('concern').value.trim();
+  mark('name',name.length<2?'Enter your name':'');mark('phone',phone?'':'Enter a 10-digit mobile number');mark('order',okOrder(order)?'':'Enter your order ID, like PE-123456');mark('concern',concern.length<5?'Tell us what went wrong':'');
   const first=$('form').querySelector('[aria-invalid=true]');if(first){first.focus();return}
   if(navigator.onLine===false)return warn('You are offline. Connect to the internet and tap send again. What you typed is still here.');
   sending=true;$('go').disabled=true;$('go').textContent='Sending…';
   try{
-    const r=await fetch('/api/customer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,concern,type,order:$('order').value,photos,website:$('website').value})});
+    const r=await fetch('/api/customer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,concern,type,order,photos,website:$('website').value})});
     const j=await r.json().catch(()=>({}));
     if(r.ok&&j.id)return sent(j,name,phone);
     if(j.errors){for(const k in j.errors)if(F[k])mark(k,j.errors[k]);const f=$('form').querySelector('[aria-invalid=true]');if(f)f.focus()}
@@ -182,7 +184,7 @@ function sent(j,name,phone){
   document.body.classList.add('sent');$('form').hidden=true;$('done').hidden=false;scrollTo(0,0);$('done').focus({preventScroll:true});
 }
 $('copy').onclick=async()=>{const t=$('dId').textContent;try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied'}catch(x){const s=getSelection(),r=document.createRange();r.selectNodeContents($('dId'));s.removeAllRanges();s.addRange(r);$('copy').textContent='Selected'}setTimeout(()=>{$('copy').textContent='Copy'},2000)};
-$('again').onclick=()=>{$('order').value='';$('concern').value='';type='';photos=[];draw();for(const x of $('type').children)x.setAttribute('aria-pressed','false');document.body.classList.remove('sent');$('done').hidden=true;$('form').hidden=false;scrollTo(0,0);$('concern').focus()};
+$('again').onclick=()=>{$('order').value='';$('concern').value='';type='';photos=[];draw();for(const x of $('type').children)x.setAttribute('aria-pressed','false');document.body.classList.remove('sent');$('done').hidden=true;$('form').hidden=false;scrollTo(0,0);$('order').focus()};
 }
 </script>
 </body>

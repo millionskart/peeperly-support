@@ -51,13 +51,14 @@ export default async function handler(req, res) {
     const b = req.body && typeof req.body === 'object' ? req.body : {};
     const name = line(b.name, 60);
     const phone = phoneOf(b.phone);
-    const order = line(b.order, 30);
+    const order = line(b.order, 30).toUpperCase();
     const type = TYPES.includes(b.type) ? b.type : 'Other';
     const concern = String(b.concern ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, ' ').trim().slice(0, 3000);
 
     const errors = {};
     if (name.length < 2) errors.name = 'Enter your name';
     if (!phone) errors.phone = 'Enter a 10-digit mobile number';
+    if (order.length < 3 || !/\d/.test(order)) errors.order = 'Enter your order ID, like PE-123456';
     if (concern.length < 5) errors.concern = 'Tell us what went wrong';
     if (Object.keys(errors).length) return res.status(400).json({ error: 'Please check the form', code: 'invalid', errors });
 

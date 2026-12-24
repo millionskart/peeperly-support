@@ -25,6 +25,7 @@
 
 ## Rules
 - First window on every new visit: Customer goes to `/raise`, Team enters the access code. Use `/raise` as the direct customer link.
+- On the customer form, name, mobile number, order ID and concern are mandatory. Issue type and photos are optional.
 - Customers are told: a call or message within 24 to 48 hours.
 - Every complaint must be assigned within 24 hours of being logged. After that it turns red, shows in "Not assigned in 24h" and raises an alert on top of the page.
 - Red = open, orange = working (hollow orange = waiting for customer), green = resolved.
