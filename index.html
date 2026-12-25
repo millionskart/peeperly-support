@@ -331,7 +331,7 @@ html.inside #gate{display:none}
 #gate h1{font:italic 600 clamp(46px,13vw,60px)/.98 Cormorant,"Times New Roman",serif;letter-spacing:-.015em;text-wrap:balance}
 .gt p{margin:14px 0 0;color:#f3dfe6;max-width:38ch}
 .cases{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:400px;width:100%;margin:0 auto;padding:4px 4px 10px}
-.case{position:relative;aspect-ratio:9/16.4;border:0;border-radius:34px;padding:0 20px 22px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;text-decoration:none;font:inherit;cursor:pointer;--edge:#eab2c0;box-shadow:inset 0 0 0 6px var(--edge),0 34px 50px -26px rgb(0 0 0/.6)}
+.case{position:relative;aspect-ratio:9/16.4;border:0;border-radius:34px;padding:calc(5*clamp(13px,4vw,17px) + 32px) 18px 20px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;text-decoration:none;font:inherit;cursor:pointer;--edge:#eab2c0;box-shadow:inset 0 0 0 6px var(--edge),0 34px 50px -26px rgb(0 0 0/.6)}
 .case::before{content:"";position:absolute;left:-4px;top:27%;width:4px;height:9%;border-radius:4px 0 0 4px;background:var(--edge);box-shadow:0 calc(100% + 34px) 0 var(--edge)}
 .case::after{content:"";position:absolute;right:-4px;top:33%;width:4px;height:14%;border-radius:0 4px 4px 0;background:var(--edge)}
 .case.cus{color:#43182f;background:repeating-linear-gradient(90deg,#fbe6eb 0 14px,#f5cfd8 14px 28px);rotate:-2.5deg}
@@ -343,9 +343,10 @@ html.inside #gate{display:none}
  radial-gradient(circle at 3.6em .95em,#fff8e2 0 .2em,transparent .26em),#a9adb8;box-shadow:0 0 0 4px var(--edge)}
 .case b{font-size:clamp(20px,5.6vw,26px);line-height:1.15;font-weight:800;letter-spacing:-.02em}
 .case small{font-size:14.5px;line-height:1.4;font-weight:600;margin-top:6px}
-.case svg{margin-top:12px}
+.tap{display:flex;align-items:center;justify-content:center;white-space:nowrap;min-height:46px;margin-top:14px;border-radius:14px;font-size:16px;font-weight:800;letter-spacing:-.01em;background:#43182f;color:#fff}
+.case.team .tap{background:#f5cfd8;color:#43182f}
 .case[aria-busy=true]{cursor:progress}
-.case[aria-busy=true] svg{opacity:.35}
+.case[aria-busy=true] .tap{opacity:.6}
 #gForm{background:#2c0d1e;border-radius:28px;padding:28px 24px;max-width:420px;width:100%;margin:0 auto;display:grid;gap:14px}
 #gForm label{font-weight:800;font-size:22px;letter-spacing:-.015em}
 #gForm input{width:100%;min-height:54px;border:0;border-radius:14px;background:#fff;color:#25121c;padding:0 18px;font:600 18px Jakarta,sans-serif;letter-spacing:.06em}
@@ -354,9 +355,9 @@ html.inside #gate{display:none}
 #gForm button:disabled{opacity:.6;cursor:progress}
 .gerr{margin:0;color:#ffc4cd;font-weight:600;font-size:15px}
 .gerr:empty{display:none}
-@media(hover:hover){.case:hover{translate:0 -8px;rotate:0deg}#gForm button:not(.gb):not(:disabled):hover{background:#fff}}
+@media(hover:hover){.case:hover{translate:0 -8px;rotate:0deg}.case.cus:hover .tap{background:#6b2145}.case.team:hover .tap{background:#fff}#gForm button:not(.gb):not(:disabled):hover{background:#fff}}
 @media(min-width:900px){#gate{padding:36px 48px 48px}#gate .glogo{height:54px}.gw{grid-template-columns:1.1fr 1fr;align-items:center;gap:64px}#gate h1{font-size:clamp(72px,7.6vw,112px)}.gt p{font-size:19px;margin-top:24px}
- .cases{max-width:500px;gap:26px;margin:0 0 0 auto}.case{border-radius:46px;padding:0 28px 30px}.case.cus{rotate:-4deg}.case.team{rotate:4deg;top:26px}.cam{font-size:21px;top:24px;left:24px}.case b{font-size:30px}.case small{font-size:16px}#gForm{margin:0 0 0 auto;padding:36px 32px}}
+ .cases{max-width:500px;gap:26px;margin:0 0 0 auto}.case{border-radius:46px;padding:150px 28px 30px}.case.cus{rotate:-4deg}.case.team{rotate:4deg;top:26px}.cam{font-size:21px;top:24px;left:24px}.case b{font-size:30px}.case small{font-size:16px}.tap{min-height:54px;margin-top:18px;font-size:18px;border-radius:16px}#gForm{margin:0 0 0 auto;padding:36px 32px}}
 @media(prefers-reduced-motion:no-preference){.case{transition:translate .35s cubic-bezier(.2,.8,.2,1),rotate .35s cubic-bezier(.2,.8,.2,1)}}
 </style>
 </head>
@@ -366,8 +367,8 @@ html.inside #gate{display:none}
   <div class="gw">
     <div class="gt"><h1>No customer left on read.</h1><p>Something not right with your order? Tell us, and our team will get back to you within 24 to 48 hours.</p></div>
     <div class="cases" id="gPick">
-      <a class="case cus" href="/raise"><span class="cam" aria-hidden="true"></span><b>I’m a customer</b><small>Raise your concern</small><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
-      <button class="case team" type="button" id="gTeam"><span class="cam" aria-hidden="true"></span><b>I’m from Peeperly</b><small>Enter access code</small><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+      <a class="case cus" href="/raise"><span class="cam" aria-hidden="true"></span><b>I’m a customer</b><small>Raise your concern</small><span class="tap">Click here</span></a>
+      <button class="case team" type="button" id="gTeam"><span class="cam" aria-hidden="true"></span><b>I’m from Peeperly</b><small>Enter access code</small><span class="tap">Click here</span></button>
     </div>
     <form id="gForm" novalidate hidden><label for="codeIn">Team access code</label><input id="codeIn" type="password" autocomplete="current-password"><p class="gerr" id="eCode" role="alert"></p><button type="submit" id="gGo">Open the desk</button><button type="button" class="gb" id="gBack">Back</button></form>
   </div>
